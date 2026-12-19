@@ -205,10 +205,16 @@ const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1
   .tt__regel {
     display: block;
   }
+  .tt__regel + .tt__regel {
+    margin-top: 0.25rem;
+  }
+  /* Tijd op een eigen regel, de titel eronder */
   .tt__tijd {
+    display: block;
     font-family: var(--kop);
     font-weight: 800;
     font-size: 1.125rem;
+    line-height: 1.1;
   }
   .tt__titel {
     font-weight: 500;
