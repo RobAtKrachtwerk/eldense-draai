@@ -27,12 +27,20 @@ Elke sectie haalt zijn inhoud uit `src/content/`. Zonder code-aanpassing verande
 
 | Sectie | Bron | Gedrag |
 |---|---|---|
-| Kop (held) | lopende editie | Datum, jaartal, statuslabel en eventuele `melding`. "Zet in je agenda" alleen bij aangekondigd/gaat door/gewijzigd |
-| Vijf onderdelen | vaste tekst in `index.astro` | Later eventueel links naar eigen pagina's per onderdeel |
-| Startlijst | `programma` van de lopende editie | Leeg? Dan het laatste eerdere programma, met de vermelding dat het een voorbeeld is. Geen enkel programma? Dan verdwijnt de sectie |
-| Meedoen | vaste tekst | Bewoners, vrijwilligers, sponsor worden. Linken nu naar e-mail; worden formulieren/pagina's zodra die er zijn |
-| Met dank aan | sponsoren van de editie, anders alle actieve sponsoren | Gegroepeerd per niveau. Geen sponsoren? Dan een korte melding |
-| Uit het archief | eerdere edities + nieuws | Groeit mee met de editiepagina's |
+| Kop (held) | lopende editie | Datum en jaartal; **aftellen** ("Nog 183 dagen", bijgewerkt in de browser, verdwijnt na de dag zelf); **info-balkje** = `melding` (groen, oranje bij afgelast/gewijzigd). "Zet in je agenda" alleen bij aangekondigd/gaat door/gewijzigd |
+| Vijf onderdelen | vaste tekst + foto in `index.astro` | Later eventueel links naar eigen pagina's per onderdeel |
+| Doe mee! | vaste tekst in `src/components/home/DoeMee.astro`; datum en DBR-starttijd uit de editie | Oproep tot aanmelden voor Dikke Banden Race en beachvolleybal. Knop verschijnt zodra `aanmelden` in de editie een link heeft, anders "Aanmelden opent binnenkort". Alleen zichtbaar bij aangekondigd/gaat door/gewijzigd |
+| Dagprogramma | `programma` van de lopende editie | Timetable met een baan per onderdeel (kleur per onderdeel); op mobiel een lijst. Eindtijd = `eindtijd`, anders "50 minuten" uit de toelichting, anders tot het volgende item in die baan. Starts binnen 5 minuten (bijv. 10:45 en 10:46) worden één blok. Leeg programma? Dan het laatste eerdere programma als voorbeeld. Banen zonder tijden: "Tijden volgen" |
+| Zo was het | vaste sfeerfoto's in `src/components/home/Fotostrip.astro` | Slider met pijltjes en bolletjes (3 naast elkaar, mobiel 1); link naar het nieuwste `fotoalbum` (Pixieset) |
+| Meedoen | vaste tekst | Bewoners, vrijwilligers, sponsor worden. Linken nu naar e-mail |
+| Praktisch | `src/content/praktisch.yaml` + vaste kaart (OpenStreetMap) | Lege `tekst` = "Informatie volgt" |
+| Veelgestelde vragen | `src/content/faq.yaml` | Uitklapbaar; leeg `antwoord` = "Antwoord volgt" |
+| Met dank aan | sponsoren van de editie, anders alle actieve sponsoren | Gegroepeerd per niveau |
+| Uit het archief | eerdere edities + nieuws | Jaartal linkt naar het fotoalbum, anders naar de melding |
+
+De kaart (`src/assets/kaart-de-brink.png`) is eenmalig samengesteld uit OpenStreetMap-tegels (© OpenStreetMap-bijdragers, ODbL; de bronvermelding staat onder de kaart). Geen ingesloten kaartdienst, dus geen cookies of trackers.
+
+**Bewaard idee (nog niet bouwen):** live-modus op de dag zelf, waarbij het lopende onderdeel in het dagprogramma wordt uitgelicht.
 
 Verder: `/eldense-draai.ics` (agenda-afspraak, hele dag) en `SportsEvent`-gegevens (schema.org) op de homepage, beide automatisch uit de lopende editie.
 

@@ -7,7 +7,7 @@
  * het is het vangnet voor wijzigingen door mensen én AI-agents.
  */
 import { defineCollection, reference } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const tijd = z.string().regex(/^\d{1,2}:\d{2}$/, 'Gebruik UU:MM, bijv. 9:15');
@@ -20,7 +20,7 @@ const edities = defineCollection({
     datum: z.coerce.date(),
     /** Stuurt banner, aftellen, inschrijfknoppen en Google-evenementgegevens aan. */
     status: z.enum(['aangekondigd', 'gaat-door', 'gewijzigd', 'afgelast', 'afgelopen', 'niet-gehouden']),
-    /** Optionele melding bovenaan de site, bijv. bij afgelasting. */
+    /** Optionele melding: het info-balkje in de kop van de homepage (bijv. "Programma volgt" of een afgelasting). */
     melding: z
       .object({
         tekst: z.string(),
@@ -43,6 +43,13 @@ const edities = defineCollection({
       )
       .default([]),
     fotoalbum: z.url().optional(),
+    /** Aanmeldlinks (bijv. een Tally-formulier). Zonder link toont de site "Aanmelden opent binnenkort". */
+    aanmelden: z
+      .object({
+        'dikke-banden-race': z.url().optional(),
+        beachvolleybal: z.url().optional(),
+      })
+      .optional(),
     sponsors: z.array(reference('sponsors')).default([]),
   }),
 });
@@ -74,4 +81,24 @@ const nieuws = defineCollection({
   }),
 });
 
-export const collections = { edities, sponsors, nieuws };
+/** Praktische informatie op de homepage: src/content/praktisch.yaml */
+const praktisch = defineCollection({
+  loader: file('./src/content/praktisch.yaml'),
+  schema: z.object({
+    titel: z.string(),
+    /** Leeg laten = "Informatie volgt" op de site. */
+    tekst: z.string().optional(),
+  }),
+});
+
+/** Veelgestelde vragen: src/content/faq.yaml (volgorde = volgorde op de site) */
+const faq = defineCollection({
+  loader: file('./src/content/faq.yaml'),
+  schema: z.object({
+    vraag: z.string(),
+    /** Leeg laten = "Antwoord volgt" op de site. */
+    antwoord: z.string().optional(),
+  }),
+});
+
+export const collections = { edities, sponsors, nieuws, praktisch, faq };

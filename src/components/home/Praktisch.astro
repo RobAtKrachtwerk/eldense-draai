@@ -1,0 +1,174 @@
+---
+/**
+ * Praktische informatie + kaart van De Brink en veelgestelde vragen.
+ * Teksten komen uit src/content/praktisch.yaml en src/content/faq.yaml.
+ * De kaart is een vaste afbeelding van OpenStreetMap (geen trackers, geen cookies).
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import kaart from '../../assets/kaart-de-brink.png';
+
+// Volgorde = het nummer vooraan de id (1-waar, 2-toegang, ...).
+const opNummer = (a: { id: string }, b: { id: string }) => parseInt(a.id) - parseInt(b.id);
+const praktisch = (await getCollection('praktisch')).sort(opNummer);
+const faq = (await getCollection('faq')).sort(opNummer);
+const osm = 'https://www.openstreetmap.org/?mlat=51.95815&mlon=5.88335#map=17/51.95815/5.88335';
+---
+<section id="praktisch" class="praktisch" aria-labelledby="praktisch-titel">
+  <div class="container sectie praktisch__binnen">
+    <div class="praktisch__info">
+      <h2 id="praktisch-titel" class="sectiekop">Praktisch</h2>
+      <dl>
+        {praktisch.map((p) => (
+          <div>
+            <dt>{p.data.titel}</dt>
+            <dd class:list={{ volgt: !p.data.tekst }}>{p.data.tekst ?? 'Informatie volgt.'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <figure class="kaart">
+      <div class="kaart__beeld">
+        <Image src={kaart} alt="Kaart van Elden met het plein De Brink in het midden, tussen de Rijksweg-West en de Brinkstraat" widths={[600, 900, 1200]} sizes="(min-width: 1080px) 560px, 100vw" />
+        <span class="kaart__speld" aria-hidden="true"></span>
+      </div>
+      <figcaption>
+        <a href={osm}>Open de kaart in OpenStreetMap</a>
+        <span>Kaart © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div id="vragen" class="container sectie vragen">
+    <h2 class="sectiekop">Veelgestelde vragen</h2>
+    <div class="vragen__lijst">
+      {faq.map((v) => (
+        <details>
+          <summary>{v.data.vraag}</summary>
+          <p class:list={{ volgt: !v.data.antwoord }}>{v.data.antwoord ?? 'Antwoord volgt.'}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .praktisch__binnen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    align-items: flex-start;
+  }
+  .praktisch__info {
+    flex: 1 1 380px;
+  }
+  dl {
+    margin: 1.5rem 0 0;
+  }
+  dl > div {
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--lijn);
+  }
+  dt {
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+  }
+  dd {
+    margin: 0.125rem 0 0;
+  }
+  .volgt {
+    color: var(--grijs);
+    font-style: italic;
+  }
+
+  .kaart {
+    flex: 1 1 420px;
+    min-width: 0;
+    margin: 0;
+  }
+  .kaart__beeld {
+    position: relative;
+    border-radius: var(--hoek);
+    overflow: hidden;
+    border: 2px solid var(--inkt);
+  }
+  .kaart__beeld img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .kaart__speld {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -28px 0 0 -14px;
+    background: var(--oranje);
+    border: 3px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--grijs);
+  }
+  figcaption > a {
+    font-weight: 600;
+  }
+
+  .vragen {
+    padding-top: 0;
+  }
+  .vragen__lijst {
+    margin-top: 1.5rem;
+    border-top: 2px solid var(--inkt);
+  }
+  details {
+    border-bottom: 1px solid var(--lijn);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.75rem 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.125rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Plus/min getekend met twee balkjes, zodat ze exact in het midden staan */
+  summary::after {
+    content: '';
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background:
+      linear-gradient(var(--inkt), var(--inkt)) center / 14px 3px no-repeat,
+      linear-gradient(var(--inkt), var(--inkt)) center / 3px 14px no-repeat,
+      var(--geel);
+  }
+  details[open] summary::after {
+    background:
+      linear-gradient(var(--inkt), var(--inkt)) center / 14px 3px no-repeat,
+      var(--geel);
+  }
+  details p {
+    margin: 0 0 1rem;
+    max-width: 65ch;
+  }
+</style>

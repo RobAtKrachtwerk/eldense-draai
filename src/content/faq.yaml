@@ -1,0 +1,12 @@
+# Veelgestelde vragen. Het nummer voor de id bepaalt de volgorde. Laat `antwoord` weg als het nog niet bekend is:
+# dan staat er "Antwoord volgt".
+- id: 1-honden
+  vraag: Mag mijn hond mee?
+- id: 2-toiletten
+  vraag: Zijn er toiletten?
+- id: 3-ehbo
+  vraag: Is er EHBO aanwezig?
+- id: 4-regen
+  vraag: Wat gebeurt er als het regent?
+- id: 5-pinnen
+  vraag: Kan ik overal pinnen?

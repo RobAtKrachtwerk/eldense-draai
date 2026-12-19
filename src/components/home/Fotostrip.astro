@@ -1,0 +1,235 @@
+---
+/**
+ * Fotoslider "Zo was het": sfeerfoto's uit eerdere edities, met pijltjes,
+ * bolletjes en een link naar het nieuwste fotoalbum.
+ * Zonder JavaScript blijft het een gewone horizontaal scrollbare rij.
+ */
+import { Image } from 'astro:assets';
+import beach2025 from '../../assets/fotos/strip-beachvolleybal-2025.jpg';
+import bloemen2025 from '../../assets/fotos/strip-bloemenkraam-2025.jpg';
+import podium2025 from '../../assets/fotos/strip-podium-2025.jpg';
+import publiek2025 from '../../assets/fotos/strip-publiek-2025.jpg';
+import podium2022 from '../../assets/fotos/strip-podium-2022.webp';
+import ronde2019 from '../../assets/fotos/strip-ronde-2019.jpg';
+
+interface Props {
+  album?: { jaar: number; url: string };
+}
+const { album } = Astro.props;
+
+const fotos = [
+  { src: beach2025, alt: 'Beachvolleybal op het zandveld op het plein, 2025' },
+  { src: bloemen2025, alt: 'Kraam vol bloemen en planten op de braderie, 2025' },
+  { src: ronde2019, alt: 'Renners in de bocht tijdens de Ronde van Elden, 2019' },
+  { src: podium2025, alt: 'Winnaars met bloemen op het podium voor een huis aan het parcours, 2025' },
+  { src: publiek2025, alt: 'Zwaaiend publiek langs de dranghekken onder de bomen, 2025' },
+  { src: podium2022, alt: 'Huldiging van de winnaars met bloemen, 2022' },
+];
+---
+<section class="container sectie slider" aria-labelledby="slider-titel" aria-roledescription="carrousel">
+  <div class="slider__kop">
+    <h2 id="slider-titel" class="sectiekop">Zo was het</h2>
+    {album && <a href={album.url}>Alle foto's van {album.jaar}</a>}
+  </div>
+
+  <div class="slider__venster">
+    <ul class="slider__rij" tabindex="0" aria-label="Sfeerfoto's">
+      {fotos.map((f, i) => (
+        <li aria-roledescription="dia" aria-label={`${i + 1} van ${fotos.length}`}>
+          <Image src={f.src} alt={f.alt} widths={[400, 600, 800]} sizes="(min-width: 1080px) 380px, (min-width: 700px) 45vw, 85vw" quality={72} />
+        </li>
+      ))}
+    </ul>
+    <button class="slider__pijl slider__pijl--vorige" type="button" aria-label="Vorige foto" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button class="slider__pijl slider__pijl--volgende" type="button" aria-label="Volgende foto" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+
+  <div class="slider__bolletjes" hidden>
+    {fotos.map((_, i) => (
+      <button type="button" aria-label={`Ga naar foto ${i + 1}`} data-index={i}></button>
+    ))}
+  </div>
+</section>
+
+<script>
+  for (const slider of document.querySelectorAll<HTMLElement>('.slider')) {
+    const rij = slider.querySelector<HTMLUListElement>('.slider__rij')!;
+    const dias = [...rij.children] as HTMLElement[];
+    const vorige = slider.querySelector<HTMLButtonElement>('.slider__pijl--vorige')!;
+    const volgende = slider.querySelector<HTMLButtonElement>('.slider__pijl--volgende')!;
+    const bolletjesVak = slider.querySelector<HTMLElement>('.slider__bolletjes')!;
+    const bolletjes = [...bolletjesVak.querySelectorAll<HTMLButtonElement>('button')];
+    const rustig = matchMedia('(prefers-reduced-motion: reduce)');
+
+    [vorige, volgende, bolletjesVak].forEach((el) => (el.hidden = false));
+
+    const huidige = () => {
+      const links = rij.scrollLeft;
+      let beste = 0;
+      dias.forEach((d, i) => {
+        if (Math.abs(d.offsetLeft - links) < Math.abs(dias[beste].offsetLeft - links)) beste = i;
+      });
+      return beste;
+    };
+    const ganaar = (i: number) => {
+      const doel = dias[Math.max(0, Math.min(i, dias.length - 1))];
+      rij.scrollTo({ left: doel.offsetLeft, behavior: rustig.matches ? 'auto' : 'smooth' });
+    };
+    const bijwerken = () => {
+      // Aantal posities = foto's min het aantal dat tegelijk zichtbaar is, plus één.
+      const stap = dias[1] ? dias[1].offsetLeft - dias[0].offsetLeft : rij.clientWidth;
+      const perScherm = Math.max(1, Math.round(rij.clientWidth / stap));
+      const posities = Math.max(1, dias.length - perScherm + 1);
+      const max = rij.scrollWidth - rij.clientWidth - 2;
+      const i = rij.scrollLeft >= max ? posities - 1 : Math.min(huidige(), posities - 1);
+      bolletjes.forEach((b, n) => {
+        b.hidden = n >= posities;
+        b.setAttribute('aria-current', String(n === i));
+      });
+      vorige.disabled = rij.scrollLeft <= 2;
+      volgende.disabled = rij.scrollLeft >= max;
+    };
+
+    vorige.addEventListener('click', () => ganaar(huidige() - 1));
+    volgende.addEventListener('click', () => ganaar(huidige() + 1));
+    bolletjes.forEach((b, n) => b.addEventListener('click', () => ganaar(n)));
+    let wacht = 0;
+    rij.addEventListener('scroll', () => {
+      cancelAnimationFrame(wacht);
+      wacht = requestAnimationFrame(bijwerken);
+    });
+    addEventListener('resize', bijwerken);
+    bijwerken();
+  }
+</script>
+
+<style>
+  .slider {
+    padding-top: 0;
+  }
+  .slider__kop {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .slider__kop a {
+    font-weight: 600;
+  }
+  .slider__kop a::after {
+    content: ' →';
+  }
+  .slider__venster {
+    position: relative;
+  }
+  .slider__rij {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .slider__rij::-webkit-scrollbar {
+    display: none;
+  }
+  .slider__rij li {
+    /* 3 foto's naast elkaar op desktop, 2 op tablet, 1 (+ een randje van de volgende) op mobiel */
+    flex: 0 0 calc((100% - 2rem) / 3);
+    scroll-snap-align: start;
+  }
+  .slider__rij img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--hoek);
+  }
+  @media (max-width: 900px) {
+    .slider__rij li {
+      flex-basis: calc((100% - 1rem) / 2);
+    }
+  }
+  @media (max-width: 560px) {
+    .slider__rij li {
+      flex-basis: 85%;
+    }
+  }
+
+  .slider__pijl {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--geel);
+    color: var(--inkt);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  }
+  .slider__pijl--vorige {
+    left: 0.75rem;
+  }
+  .slider__pijl--volgende {
+    right: 0.75rem;
+  }
+  .slider__pijl:hover {
+    background: #f5c816;
+  }
+  .slider__pijl:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .slider__pijl[hidden],
+  .slider__bolletjes[hidden],
+  .slider__bolletjes button[hidden] {
+    display: none;
+  }
+
+  .slider__bolletjes {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 1rem;
+  }
+  .slider__bolletjes button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .slider__bolletjes button::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--inkt);
+    background: #fff;
+  }
+  .slider__bolletjes button[aria-current='true']::before {
+    background: var(--inkt);
+    width: 28px;
+    border-radius: 999px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .slider__bolletjes button::before {
+      transition: width 0.2s, background-color 0.2s;
+    }
+  }
+</style>
