@@ -1,41 +1,566 @@
 ---
 /**
- * Tijdelijke startpagina voor de fundamentfase. Laat zien dat de keten
- * content → build → publicatie werkt. Wordt in de ontwerpfase vervangen.
+ * Homepage (ontwerprichting "Koersdag"). Wordt volledig aangestuurd door de
+ * content: de lopende editie (datum, status, melding, programma) en de sponsoren.
  */
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntries } from 'astro:content';
 import Basis from '../layouts/Basis.astro';
-import logo from '../assets/logo-eldense-draai.png';
-import { huidigeEditie, formatDatum } from '../lib/editie';
+import {
+  alleEdities,
+  huidigeEditie,
+  programmaOmTeTonen,
+  statusLabel,
+  agendaZinvol,
+  formatDatum,
+  isoDatum,
+} from '../lib/editie';
+import peloton from '../assets/fotos/peloton-2025.jpg';
+import dikkeBanden from '../assets/fotos/dikke-banden-race-2025.jpg';
+import podium from '../assets/fotos/podium-dames-2025.jpg';
 
 const editie = await huidigeEditie();
+const { jaar, datum, status, melding, locatie } = editie.data;
+const label = statusLabel[status];
+const programma = await programmaOmTeTonen();
+
+const statusregel =
+  status === 'aangekondigd' && editie.data.programma.length === 0
+    ? `${label.tekst} · programma volgt in het voorjaar`
+    : label.tekst;
+
+// Sponsoren: die van de lopende editie, anders alle actieve sponsoren.
+const niveaus = ['hoofdsponsor', 'goud', 'zilver', 'vriend'] as const;
+const niveauNaam = { hoofdsponsor: 'Hoofdsponsoren', goud: 'Goud', zilver: 'Zilver', vriend: 'Vrienden van de Draai' };
+const sponsoren = editie.data.sponsors?.length
+  ? await getEntries(editie.data.sponsors)
+  : (await getCollection('sponsors')).filter((s) => s.data.actief);
+const perNiveau = niveaus
+  .map((n) => ({ niveau: n, lijst: sponsoren.filter((s) => s.data.niveau === n) }))
+  .filter((g) => g.lijst.length > 0);
+
+const eerdereEdities = (await alleEdities()).filter((e) => e.data.jaar < jaar);
 const nieuws = (await getCollection('nieuws')).sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
+
+const onderdelen = [
+  { titel: 'Ronde van Elden', tekst: 'KNWU-wedstrijd door de straten van Elden. Telt mee voor de Rijncup.' },
+  { titel: 'Dikke Banden Race', tekst: 'Kinderrace op de eigen fiets, met echte start en finish.' },
+  { titel: 'Beachvolleybal', tekst: 'Toernooi op het zandveld, maximaal 12 teams.' },
+  { titel: 'Braderie', tekst: 'Kramen in het hart van Elden.' },
+  { titel: 'Feest op het plein', tekst: 'Muziek, horeca en spel voor de kinderen.' },
+];
+
+const sportEvent = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: `De Eldense Draai ${jaar}`,
+  startDate: isoDatum(datum),
+  eventStatus:
+    status === 'afgelast' || status === 'niet-gehouden'
+      ? 'https://schema.org/EventCancelled'
+      : 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: locatie.naam, address: { '@type': 'PostalAddress', addressLocality: 'Arnhem', addressCountry: 'NL' } },
+  organizer: { '@type': 'Organization', name: 'Stichting De Eldense Draai', url: Astro.site?.href },
+  description: 'Sportief dorpsfeest in Elden op Vaderdag: wielerronde, Dikke Banden Race, beachvolleybal, braderie en feest.',
+};
 ---
 <Basis titel="Home">
-  <main>
-    <Image src={logo} alt="Logo van De Eldense Draai" width={320} loading="eager" />
-    <h1>De Eldense Draai {editie.data.jaar}</h1>
-    <p><strong>{formatDatum(editie.data.datum)}</strong> · {editie.data.locatie.naam}</p>
-    <p>Status: {editie.data.status}</p>
-    <p>Hier komt de nieuwe website van De Eldense Draai.</p>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(sportEvent)} />
 
-    <h2>Nieuws</h2>
-    <ul>
-      {nieuws.map((n) => (
-        <li><a href={`/nieuws/${n.id}/`}>{n.data.titel}</a></li>
+  <section class="held" aria-labelledby="held-titel">
+    <div class="held__tekst">
+      <p class="held__datum">
+        <time datetime={isoDatum(datum)}>{formatDatum(datum)}</time> · Vaderdag · Elden
+      </p>
+      <h1 id="held-titel">De Eldense <br />Draai {jaar}</h1>
+      <p class="held__intro">Wielerronde, Dikke Banden Race, beachvolleybal, braderie en feest. {locatie.naam}.</p>
+      <p class="held__status"><span aria-hidden="true" style={`background:${label.kleur}`}></span>{statusregel}</p>
+      {melding && (
+        <p class="held__melding">
+          {melding.tekst} {melding.link && <a href={melding.link}>Lees meer</a>}
+        </p>
+      )}
+      <div class="held__knoppen">
+        {programma && <a class="knop knop--geel" href="#programma">Bekijk het programma</a>}
+        {agendaZinvol(status) && <a class="knop knop--rand" href="/eldense-draai.ics">Zet in je agenda</a>}
+      </div>
+    </div>
+    <Image
+      class="held__foto"
+      src={peloton}
+      quality={72}
+      alt="Het peloton van de Ronde van Elden sprint door de straten van Elden"
+      widths={[640, 960, 1280, 1600]}
+      sizes="(min-width: 1080px) 50vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </section>
+  <div class="finishvlag" aria-hidden="true"></div>
+
+  <section id="onderdelen" class="container sectie" aria-labelledby="onderdelen-titel">
+    <h2 id="onderdelen-titel" class="sectiekop">Vijf onderdelen, één dag</h2>
+    <p class="intro">Van KNWU-koers tot kinderrace: de hele dag is er iets te doen op en rond het plein.</p>
+    <ol class="onderdelen">
+      {onderdelen.map((o, i) => (
+        <li>
+          <span class="onderdelen__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{o.titel}</h3>
+          <p>{o.tekst}</p>
+        </li>
       ))}
-    </ul>
-  </main>
+    </ol>
+  </section>
+
+  {programma && (
+    <section id="programma" class="container sectie programma" aria-labelledby="programma-titel">
+      <div class="programma__lijst">
+        <h2 id="programma-titel" class="sectiekop">Startlijst</h2>
+        <p class="intro">
+          {programma.voorbeeld
+            ? `Het programma van ${jaar} volgt. Zo stond het programma van ${programma.editie.data.jaar} gepland.`
+            : `Het programma van ${jaar}.`}
+        </p>
+        <table>
+          <caption class="visueel-verborgen">Programma {programma.editie.data.jaar}</caption>
+          <thead>
+            <tr><th scope="col">Start</th><th scope="col">Wedstrijd</th><th scope="col">Duur</th></tr>
+          </thead>
+          <tbody>
+            {programma.editie.data.programma.map((p) => (
+              <tr>
+                <td class="programma__tijd">{p.tijd.padStart(5, '0')}</td>
+                <td>{p.titel}</td>
+                <td class="programma__duur">{p.toelichting ?? ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figure class="programma__foto">
+        <Image
+          src={dikkeBanden}
+          quality={72}
+          alt="Kinderen in gele shirts staan klaar bij de start van de Dikke Banden Race"
+          widths={[480, 720, 960]}
+          sizes="(min-width: 1080px) 480px, 100vw"
+        />
+        <figcaption>Klaar voor de start: de Dikke Banden Race.</figcaption>
+      </figure>
+    </section>
+  )}
+
+  <section id="meedoen" class="meedoen" aria-labelledby="meedoen-titel">
+    <div class="container sectie">
+      <h2 id="meedoen-titel" class="visueel-verborgen">Meedoen</h2>
+      <div class="kaarten">
+        <article class="kaart">
+          <h3>Woon je aan het parcours?</h3>
+          <p>Parcourskaart, afsluitingstijden en bereikbaarheid voor bewoners volgen in het voorjaar.</p>
+          <a href="mailto:info@eldensedraai.nl?subject=Vraag%20van%20een%20bewoner">Stel je vraag</a>
+        </article>
+        <article class="kaart">
+          <h3>Word vrijwilliger</h3>
+          <p>Verkeersregelaar, op- en afbouw of hand- en spandiensten. Een dagdeel helpt al.</p>
+          <a href="mailto:info@eldensedraai.nl?subject=Ik%20wil%20vrijwilliger%20worden">Meld je aan</a>
+        </article>
+        <article class="kaart kaart--donker">
+          <h3>Sponsor worden</h3>
+          <p>Zichtbaar voor heel Elden, van hoofdsponsor tot vriend van de Draai.</p>
+          <a href="mailto:info@eldensedraai.nl?subject=Sponsor%20worden">Neem contact op</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="sponsoren" class="container sectie" aria-labelledby="sponsoren-titel">
+    <h2 id="sponsoren-titel" class="sectiekop">Met dank aan</h2>
+    <p class="intro">Zonder sponsoren geen Eldense Draai.</p>
+    {perNiveau.length === 0 && <p>De sponsoren van {jaar} maken we in het voorjaar bekend.</p>}
+    {perNiveau.map((groep) => (
+      <>
+        <h3 class="sponsoren__niveau">{niveauNaam[groep.niveau]}</h3>
+        <ul class:list={['sponsoren', `sponsoren--${groep.niveau}`]}>
+          {groep.lijst.map((s) => {
+            const logo = <Image src={s.data.logo} alt={s.data.logoAlt ?? s.data.naam} height={96} />;
+            return <li>{s.data.website ? <a href={s.data.website}>{logo}</a> : logo}</li>;
+          })}
+        </ul>
+      </>
+    ))}
+  </section>
+
+  <section id="archief" class="archief" aria-labelledby="archief-titel">
+    <div class="container sectie archief__binnen">
+      <Image
+        class="archief__foto"
+        src={podium}
+        quality={72}
+        alt="Drie winnaressen met bloemen op het podium van de Ronde van Elden"
+        widths={[480, 760]}
+        sizes="(min-width: 1080px) 480px, 100vw"
+      />
+      <div>
+        <h2 id="archief-titel" class="sectiekop">Uit het archief</h2>
+        <p class="intro">Eerdere edities en nieuws.</p>
+        <ul class="archief__jaren">
+          {eerdereEdities.map((e) => (
+            <li>
+              {e.data.melding?.link
+                ? <a href={e.data.melding.link}>{e.data.jaar}</a>
+                : <span>{e.data.jaar}</span>}
+              <span class="archief__status">{statusLabel[e.data.status].tekst}</span>
+            </li>
+          ))}
+        </ul>
+        {nieuws.length > 0 && (
+          <>
+            <h3 class="archief__nieuwskop">Nieuws</h3>
+            <ul class="archief__nieuws">
+              {nieuws.slice(0, 3).map((n) => (
+                <li><a href={`/nieuws/${n.id}/`}>{n.data.titel}</a></li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
 </Basis>
 
 <style>
-  main {
-    max-width: 40rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
+  .sectie {
+    padding-block: clamp(3rem, 7vw, 5rem);
   }
-  h1 {
-    color: var(--blauw);
+
+  /* Held */
+  .held {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--nacht);
+    color: #fff;
+  }
+  .held__tekst {
+    flex: 1 1 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.375rem;
+    padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 6vw, 4rem)
+      max(var(--rand), calc((100% - var(--breedte)) / 2 + var(--rand)));
+  }
+  .held__datum {
+    margin: 0;
+    font-family: var(--kop);
+    font-weight: 700;
+    font-size: 1.375rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--geel);
+  }
+  .held h1 {
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    line-height: 0.9;
+  }
+  .held__intro {
+    margin: 0;
+    font-size: 1.25rem;
+    max-width: 34ch;
+    color: var(--nevel);
+  }
+  .held__status {
+    margin: 0;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border: 1px solid #5c7f9c;
+    border-radius: 999px;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .held__status span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .held__melding {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    color: var(--inkt);
+    border-radius: var(--hoek);
+    max-width: 46ch;
+  }
+  .held__knoppen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.375rem;
+  }
+  .held__foto {
+    flex: 1 1 520px;
+    min-width: 0;
+    min-height: clamp(280px, 50vw, 560px);
+    width: 100%;
+    object-fit: cover;
+  }
+
+  /* Onderdelen */
+  .onderdelen {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 1rem;
+  }
+  .onderdelen li {
+    border: 2px solid var(--inkt);
+    border-radius: var(--hoek);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .onderdelen__nr {
+    align-self: flex-start;
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 2.125rem;
+    line-height: 1;
+    background: var(--geel);
+    padding: 0.375rem 0.75rem;
+    border-radius: 3px;
+  }
+  .onderdelen h3 {
+    font-size: 1.625rem;
+    line-height: 1.05;
+  }
+  .onderdelen p {
+    margin: 0;
+    color: var(--grijs);
+    font-size: 1rem;
+  }
+
+  /* Programma */
+  .programma {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    padding-top: 1rem;
+  }
+  .programma__lijst {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.125rem;
+  }
+  th {
+    background: var(--inkt);
+    color: #fff;
+    font-family: var(--kop);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 0.625rem 0.875rem;
+  }
+  td {
+    padding: 0.875rem;
+    border-bottom: 1px solid var(--lijn);
+    vertical-align: baseline;
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  .programma__tijd {
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.5rem;
+    white-space: nowrap;
+  }
+  .programma__duur {
+    color: var(--grijs);
+  }
+  .programma__foto {
+    flex: 1 1 400px;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .programma__foto img {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 300px;
+    object-fit: cover;
+    border-radius: var(--hoek);
+  }
+  figcaption {
+    font-size: 0.9375rem;
+    color: var(--grijs);
+  }
+
+  /* Meedoen */
+  .meedoen {
+    background: var(--vlak);
+  }
+  .kaarten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 1.25rem;
+  }
+  .kaart {
+    background: #fff;
+    border-radius: var(--hoek);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .kaart h3 {
+    font-size: 2rem;
+    line-height: 1.05;
+  }
+  .kaart p {
+    margin: 0;
+    color: var(--grijs);
+  }
+  .kaart a {
+    margin-top: auto;
+    font-weight: 600;
+  }
+  .kaart a::after {
+    content: ' →';
+  }
+  .kaart--donker {
+    background: var(--nacht);
+    color: #fff;
+  }
+  .kaart--donker p {
+    color: var(--nevel);
+  }
+  .kaart--donker a {
+    color: var(--geel);
+  }
+
+  /* Sponsoren */
+  .sponsoren__niveau {
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: 0.06em;
+    margin: 1.5rem 0 0.75rem;
+  }
+  .sponsoren {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: 1rem;
+  }
+  .sponsoren--hoofdsponsor {
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  }
+  .sponsoren li,
+  .sponsoren a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    padding: 1rem;
+    background: var(--vlak);
+    border-radius: var(--hoek);
+  }
+  .sponsoren a {
+    width: 100%;
+    padding: 0;
+  }
+  .sponsoren img {
+    max-height: 80px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Archief */
+  .archief {
+    background: var(--inkt);
+    color: #fff;
+  }
+  .archief__binnen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .archief__binnen > div {
+    flex: 1 1 420px;
+  }
+  .archief__foto {
+    flex: 1 1 380px;
+    min-width: 0;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: var(--hoek);
+  }
+  .archief .intro {
+    color: #c9ced6;
+  }
+  .archief__jaren {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .archief__jaren li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .archief__jaren a,
+  .archief__jaren li > span:first-child {
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    border: 2px solid #5a616b;
+    color: #fff;
+    text-decoration: none;
+  }
+  .archief__jaren a:hover {
+    background: var(--geel);
+    border-color: var(--geel);
+    color: var(--inkt);
+  }
+  .archief__status {
+    font-size: 0.875rem;
+    color: #c9ced6;
+  }
+  .archief__nieuwskop {
+    font-size: 1.375rem;
+    margin: 2rem 0 0.5rem;
+  }
+  .archief__nieuws {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  .archief__nieuws a {
+    color: var(--geel);
+  }
+  .archief__nieuws a:hover {
+    color: #fff;
   }
 </style>

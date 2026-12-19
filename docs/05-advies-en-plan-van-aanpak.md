@@ -91,6 +91,7 @@ Bouw de nieuwe Eldense Draai als **statische site met Astro**, met alle content 
 | 8 | **Kleine wijzigingen mag de agent zelf live zetten** | Wat "klein" is, staat in 3.8 |
 | – | **VedaWeb-pakket:** PHP 8.3. Subdomein `test.eldensedraai.nl` aangemaakt (DNS werkt). Geen SSH (poort 22 dicht), wel **FTPS** (FTP met TLS, geldig certificaat) | Publiceren via FTPS met een apart FTP-account. Het SSL-certificaat dekt `test.` nog niet (zie 2.4.1) |
 | 5a | **Het logo blijft ongewijzigd** in de restyling | De rest mag breder vernieuwd worden: kleuren, typografie, opbouw en beeldgebruik. Het logo laten we wel als SVG natekenen voor scherpte |
+| 5b | **Ontwerprichting A "Koersdag" gekozen** (19-12-2026) | Sportieve uitstraling: Barlow Condensed, donkerblauw met geel, finishvlag. Uitwerking en huisstijlregels in [06-ontwerp.md](06-ontwerp.md). Aanpassingen en extra secties blijven later mogelijk |
 
 **Aangepaste planning:** fase 3 (DNS) vervalt. Fase 4 (ontwerp) loopt van januari tot half februari, met eerst stijlrichtingen. De livegang blijft half maart 2027.
 

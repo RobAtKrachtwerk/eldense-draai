@@ -1,0 +1,161 @@
+---
+/**
+ * Kop van elke pagina: logo, hoofdmenu en de knop "Zet in je agenda".
+ * Op smalle schermen klapt het menu in achter een menuknop (werkt ook zonder
+ * JavaScript: dan blijft het menu gewoon zichtbaar).
+ */
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-eldense-draai.png';
+import { huidigeEditie, agendaZinvol } from '../lib/editie';
+
+const editie = await huidigeEditie();
+const toonAgenda = agendaZinvol(editie.data.status);
+
+const menu = [
+  { href: '/#programma', label: 'Programma' },
+  { href: '/#onderdelen', label: 'Onderdelen' },
+  { href: '/#meedoen', label: 'Meedoen' },
+  { href: '/#sponsoren', label: 'Sponsoren' },
+  { href: '/#archief', label: 'Archief' },
+];
+---
+<header class="kop">
+  <div class="container kop__binnen">
+    <a href="/" class="kop__logo">
+      <Image src={logo} alt="De Eldense Draai, naar de homepage" height={60} densities={[1, 2]} loading="eager" />
+    </a>
+    <button class="kop__menuknop" type="button" aria-expanded="false" aria-controls="hoofdmenu">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      Menu
+    </button>
+    <nav id="hoofdmenu" class="kop__menu" aria-label="Hoofdmenu">
+      <ul>
+        {menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+      {toonAgenda && <a class="knop knop--geel kop__agenda" href="/eldense-draai.ics">Zet in je agenda</a>}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const knop = document.querySelector<HTMLButtonElement>('.kop__menuknop');
+  const menu = document.getElementById('hoofdmenu');
+  if (knop && menu) {
+    document.documentElement.classList.add('menu-js');
+    const zet = (open: boolean) => {
+      knop.setAttribute('aria-expanded', String(open));
+      menu.toggleAttribute('data-open', open);
+    };
+    knop.addEventListener('click', () => zet(knop.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) zet(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && knop.getAttribute('aria-expanded') === 'true') {
+        zet(false);
+        knop.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .kop {
+    border-bottom: 1px solid var(--lijn);
+    background: #fff;
+  }
+  .kop__binnen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding-block: 0.875rem;
+  }
+  .kop__logo img {
+    height: 60px;
+    width: auto;
+  }
+  .kop__menu {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+  .kop__menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.375rem;
+  }
+  .kop__menu ul a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-family: var(--kop);
+    font-weight: 700;
+    font-size: 1.1875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--inkt);
+    text-decoration: none;
+  }
+  .kop__menu ul a:hover {
+    color: var(--blauw);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+  .kop__agenda {
+    font-size: 1.125rem;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+  }
+  .kop__menuknop {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    :global(.menu-js) .kop__menuknop {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+      min-height: 48px;
+      padding: 0.5rem 1rem;
+      border: 2px solid var(--inkt);
+      border-radius: 4px;
+      background: #fff;
+      color: var(--inkt);
+      font-family: var(--kop);
+      font-weight: 800;
+      font-size: 1.125rem;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    :global(.menu-js) .kop__menu {
+      display: none;
+    }
+    :global(.menu-js) .kop__menu[data-open] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      flex-basis: 100%;
+      padding-bottom: 0.5rem;
+    }
+    .kop__menu ul {
+      flex-direction: column;
+      gap: 0;
+    }
+    .kop__menu ul a {
+      display: block;
+      padding-block: 0.75rem;
+      border-bottom: 1px solid var(--lijn);
+      font-size: 1.375rem;
+    }
+    .kop__agenda {
+      justify-content: center;
+    }
+  }
+</style>

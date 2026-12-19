@@ -1,0 +1,47 @@
+# 6. Ontwerp: richting "Koersdag"
+
+*Besluit eigenaar, 19 december 2026. Uit drie stijlrichtingen (A Koersdag, B Dorpsfeest, C Helder) is **A · Koersdag** gekozen.*
+
+Het idee: de site voelt als een wielerwedstrijd. Stoere, smalle koppen in hoofdletters, een donkerblauwe kop met grote foto, een finishvlag als scheiding, het programma als "startlijst". Het logo blijft ongewijzigd en is het kleurrijkste element op de pagina.
+
+## Huisstijl in de code
+
+Alles staat centraal in `src/styles/global.css` (CSS-variabelen). Pas daar aan, dan verandert het overal.
+
+| Rol | Variabele | Waarde | Gebruik |
+|---|---|---|---|
+| Merkblauw | `--blauw` | `#145E96` | Links, accenten |
+| Nacht | `--nacht` | `#0B3A5E` | Kop van de homepage, donkere kaarten, voettekst |
+| Geel | `--geel` | `#FBD64A` | Hoofdknoppen, nummers, datumregel op donker |
+| Groen / oranje | `--groen` / `--oranje` | `#3C9725` / `#F15C29` | Statuskleuren (gaat door / gewijzigd, afgelast), focusrand |
+| Inkt | `--inkt` | `#16181B` | Tekst, tabelkop, archiefvlak |
+| Grijs | `--grijs` | `#4A5563` | Secundaire tekst (contrast 7,4:1 op wit) |
+
+**Lettertypen:** *Barlow Condensed* (700, 800) voor koppen en knoppen, *Barlow* (400–600) voor tekst. Ze staan lokaal via de npm-pakketten `@fontsource/barlow(-condensed)`, alleen de Latijnse subset. Geen verzoeken naar Google Fonts, dus geen privacyprobleem en geen cookiebanner.
+
+**Toegankelijkheid:** contrasten voldoen aan WCAG 2.2 AA; zichtbare focusrand (oranje); "Naar de inhoud"-link; knoppen minimaal 44 px hoog; koppen schalen vloeiend mee (`clamp()`), geen horizontaal scrollen op 375 px. Het mobiele menu werkt ook zonder JavaScript (dan blijft het uitgeklapt) en sluit met Escape.
+
+## Opbouw homepage
+
+Elke sectie haalt zijn inhoud uit `src/content/`. Zonder code-aanpassing verandert dus:
+
+| Sectie | Bron | Gedrag |
+|---|---|---|
+| Kop (held) | lopende editie | Datum, jaartal, statuslabel en eventuele `melding`. "Zet in je agenda" alleen bij aangekondigd/gaat door/gewijzigd |
+| Vijf onderdelen | vaste tekst in `index.astro` | Later eventueel links naar eigen pagina's per onderdeel |
+| Startlijst | `programma` van de lopende editie | Leeg? Dan het laatste eerdere programma, met de vermelding dat het een voorbeeld is. Geen enkel programma? Dan verdwijnt de sectie |
+| Meedoen | vaste tekst | Bewoners, vrijwilligers, sponsor worden. Linken nu naar e-mail; worden formulieren/pagina's zodra die er zijn |
+| Met dank aan | sponsoren van de editie, anders alle actieve sponsoren | Gegroepeerd per niveau. Geen sponsoren? Dan een korte melding |
+| Uit het archief | eerdere edities + nieuws | Groeit mee met de editiepagina's |
+
+Verder: `/eldense-draai.ics` (agenda-afspraak, hele dag) en `SportsEvent`-gegevens (schema.org) op de homepage, beide automatisch uit de lopende editie.
+
+## Foto's
+
+Staan in `src/assets/fotos/` (origineel, van de huidige site, editie 2025). Astro maakt er bij de build kleinere WebP-versies van per schermbreedte. Nieuwe foto's: zet ze in die map en gebruik `<Image>` met een zinvolle `alt`.
+
+## Uitbreiden
+
+Nieuwe secties of pagina's volgen dezelfde bouwstenen: `.container`, `.sectie`, `.sectiekop`, `.intro`, `.knop knop--geel`, `.finishvlag`. Zulke wijzigingen vallen onder "ontwerp" en gaan dus via een PR met akkoord van de eigenaar (zie `AGENTS.md`).
+
+Het ontwerpcanvas met alle drie de richtingen staat als privé-artifact in het Claude-account van de eigenaar.

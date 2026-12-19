@@ -76,8 +76,8 @@ Na elke zelf gemergde wijziging: meld de eigenaar kort wat er live staat, met de
 - **Persoonsgegevens**: geen namen/contactgegevens van vrijwilligers of deelnemers in de repository (de repository is openbaar).
 - **Afbeeldingen**: elke `<img>`/`<Image>` heeft een zinvolle `alt` (of `alt=""` als puur decoratief).
 - **Toegankelijkheid**: WCAG 2.2 AA is het minimum (contrast, koppenstructuur, toetsenbord, linkteksten zonder "klik hier").
-- **Huisstijl**: het logo (`src/assets/logo-eldense-draai.png`) blijft ongewijzigd. De rest wordt in de ontwerpfase herzien.
+- **Huisstijl**: het logo (`src/assets/logo-eldense-draai.png`) blijft ongewijzigd. Kleuren en lettertypen alleen via de variabelen in `src/styles/global.css` (zie `docs/06-ontwerp.md`).
 
 ## Huidige fase
 
-Fundament staat (dec 2026). Volgende fase: **ontwerp** (2–3 stijlrichtingen ter keuze voor de eigenaar), daarna de bouw van de pagina's. Zie `docs/05-advies-en-plan-van-aanpak.md` §5.6.
+Fundament staat (dec 2026). Ontwerprichting **"Koersdag"** is gekozen; huisstijlregels en bouwstenen staan in `docs/06-ontwerp.md` (gebruik die, verzin geen nieuwe kleuren of lettertypen). Nu: de bouw van de pagina's. Zie `docs/05-advies-en-plan-van-aanpak.md` §5.6.
