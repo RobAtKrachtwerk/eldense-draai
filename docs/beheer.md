@@ -30,10 +30,10 @@
 
 - [x] GitHub-repository aanmaken (openbaar) en deze code pushen *(19-12-2026)*
 - [ ] Tweestapsverificatie aan op GitHub en (indien mogelijk) VedaWeb
-- [ ] DirectAdmin → *SSL/TLS Certificates* → tab *ACME settings*: ACME aanzetten (Let's Encrypt). Daarna *Provision now* (eventueel met `test.eldensedraai.nl` rechtsboven geselecteerd). Nodig voor `test.` én voor het automatisch vernieuwen van het hoofdcertificaat
-- [ ] DirectAdmin → *Password Protected Directories* → map `domains/test.eldensedraai.nl/public_html` beveiligen
-- [ ] DirectAdmin → *FTP Management* → account **`deploy-test`**, Directory *Custom*: `/home/<gebruiker>/domains/test.eldensedraai.nl/public_html`
-- [ ] GitHub → Settings → Secrets and variables → Actions:
+- [x] DirectAdmin → *SSL/TLS Certificates* → *ACME settings*: ACME aan, **"Prefer wildcard certificates" UIT** (een wildcard vraagt DNS-validatie, en `ns2.veda.nu` synchroniseert te traag, >10 min). Certificaat voor eldensedraai.nl, www, test, mail, ftp, pop, smtp, vernieuwt automatisch *(19-12-2026)*
+- [x] DirectAdmin → *Password Protected Directories* → map `domains/test.eldensedraai.nl/public_html` beveiligen
+- [x] DirectAdmin → *FTP Management* → account **`deploy-test`**, Directory *Custom*: `/home/<gebruiker>/domains/test.eldensedraai.nl/public_html`
+- [x] GitHub → Settings → Secrets and variables → Actions *(19-12-2026; eerste testpublicatie geslaagd)*:
   - Secrets: `FTP_SERVER` (bijv. `eldensedraai.nl`), `FTP_TEST_USER`, `FTP_TEST_PASSWORD`
   - Variable (alleen als het FTP-account niet direct in de testmap uitkomt): `FTP_TEST_DIR`
 - [x] GitHub → Settings → Rules → regel "Bescherming main": alleen via PR, check *Typecontrole, build en links* verplicht, niet verwijderen/force-pushen *(19-12-2026)*
@@ -60,6 +60,8 @@ npm run dev        # http://localhost:4321
 3. Sponsoren nalopen (`actief: false` voor gestopte sponsoren).
 
 ## Bekende aandachtspunten
+
+- **Zet in DirectAdmin nooit "Prefer wildcard certificates" aan.** De DNS-validatie faalt door de trage tweede nameserver van VedaWeb, en dan vernieuwt ook het hoofdcertificaat niet.
 
 - `npm audit` meldt 4 "moderate" kwetsbaarheden in `css-what` (via `svgo`, alleen tijdens de build, niet op de live site). Dependabot neemt de fix mee zodra Astro die oppakt.
 - Productie publiceert via FTP. Dat is **niet atomair**: tijdens het uploaden (enkele seconden) kan een bezoeker een mix van oud en nieuw zien.
