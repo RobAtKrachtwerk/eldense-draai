@@ -42,11 +42,25 @@ const items = [...programma]
     const duur = item.toelichting?.match(/(\d+)\s*min/);
     if (eind === undefined && duur) eind = start + Number(duur[1]);
     if (eind === undefined) {
-      const volgende = alle.find((x) => x.onderdeel === item.onderdeel && minuten(x.tijd) > start);
+      // Tot het volgende item in dezelfde baan (items die binnen 5 minuten starten horen bij elkaar).
+      const volgende = alle.find((x) => x.onderdeel === item.onderdeel && minuten(x.tijd) > start + 5);
       eind = volgende ? minuten(volgende.tijd) : start + 60;
     }
     return { ...item, start, eind };
   });
+
+/** Blokken voor de timetable: starts binnen 5 minuten in dezelfde baan worden één blok. */
+type Blok = { onderdeel: Onderdeel; start: number; eind: number; regels: { tijd: number; titel: string }[] };
+const blokken: Blok[] = [];
+for (const i of items) {
+  const vorig = blokken.findLast((b) => b.onderdeel === i.onderdeel);
+  if (vorig && i.start - vorig.regels.at(-1)!.tijd <= 5) {
+    vorig.eind = Math.max(vorig.eind, i.eind);
+    vorig.regels.push({ tijd: i.start, titel: i.titel });
+  } else {
+    blokken.push({ onderdeel: i.onderdeel, start: i.start, eind: i.eind, regels: [{ tijd: i.start, titel: i.titel }] });
+  }
+}
 
 const getoondeBanen = banen.filter((b) => b.id !== 'overig' || items.some((i) => i.onderdeel === 'overig'));
 const eerste = items.length ? Math.floor(Math.min(...items.map((i) => i.start)) / 60) * 60 : 9 * 60;
@@ -70,7 +84,7 @@ const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1
       <span class="tt__uur" style={`grid-row:1;grid-column:${kolom(u)} / span 4`}>{tijdTekst(u)}</span>
     ))}
     {getoondeBanen.map((baan, r) => {
-      const eigen = items.filter((i) => i.onderdeel === baan.id);
+      const eigen = blokken.filter((b) => b.onderdeel === baan.id);
       return (
         <>
           <div class:list={['tt__baan', `kleur--${baan.id}`]} style={`grid-row:${r + 2}`}>{baan.naam}</div>
@@ -78,13 +92,14 @@ const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1
           {eigen.length === 0 && (
             <div class="tt__leeg" style={`grid-row:${r + 2}`}>Tijden volgen</div>
           )}
-          {eigen.map((i) => (
+          {eigen.map((b) => (
             <div
               class:list={['tt__blok', `kleur--${baan.id}`]}
-              style={`grid-row:${r + 2};grid-column:${kolom(i.start)} / ${kolom(i.eind)}`}
+              style={`grid-row:${r + 2};grid-column:${kolom(b.start)} / ${kolom(b.eind)}`}
             >
-              <span class="tt__tijd">{tijdTekst(i.start)}</span>
-              <span class="tt__titel">{i.titel}</span>
+              {b.regels.map((regel) => (
+                <span class="tt__regel"><span class="tt__tijd">{tijdTekst(regel.tijd)}</span> <span class="tt__titel">{regel.titel}</span></span>
+              ))}
             </div>
           ))}
         </>
@@ -98,7 +113,7 @@ const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1
       const baan = banen.find((b) => b.id === i.onderdeel)!;
       return (
         <li>
-          <span class="lijst__tijd">{tijdTekst(i.start)}–{tijdTekst(i.eind)}</span>
+          <span class="lijst__tijd">{tijdTekst(i.start)}</span>
           <span class="lijst__wat">
             <span class:list={['label', `kleur--${baan.id}`]}>{baan.naam}</span>
             <strong>{i.titel}</strong>
@@ -187,6 +202,9 @@ const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1
     line-height: 1.2;
     font-size: 0.9375rem;
   }
+  .tt__regel {
+    display: block;
+  }
   .tt__tijd {
     font-family: var(--kop);
     font-weight: 800;
@@ -205,7 +223,7 @@ const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1
   }
   .lijst li {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
+    grid-template-columns: 4.5rem 1fr;
     gap: 1rem;
     padding: 0.875rem 0;
     border-bottom: 1px solid var(--lijn);

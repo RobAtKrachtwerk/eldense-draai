@@ -1,9 +1,17 @@
 # Lopende editie. Datum: Vaderdag 2027 (derde zondag van juni).
-# Programma en sponsoren volgen zodra ze bekend zijn.
+# Sponsoren volgen zodra ze bekend zijn.
 jaar: 2027
 datum: 2027-06-20
 status: aangekondigd
 melding:
-  tekst: Programma volgt
+  tekst: Het programma voor 2027 staat online
+  link: '#programma'
 locatie:
   naam: Op en rondom het plein De Brink, Elden
+programma:
+  - { tijd: "10:45", titel: Klasse 3 vrouwen, onderdeel: wielerronde }
+  - { tijd: "10:46", titel: Klasse 4 vrouwen, onderdeel: wielerronde }
+  - { tijd: "11:45", titel: Klasse 3 mannen, onderdeel: wielerronde, toelichting: 35 km }
+  - { tijd: "13:05", titel: Klasse 2 mannen, onderdeel: wielerronde, toelichting: 50 km }
+  - { tijd: "14:30", titel: Dikke Banden Race, onderdeel: dikke-banden-race }
+  - { tijd: "15:15", titel: Liv Cup vrouwen, onderdeel: wielerronde }

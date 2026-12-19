@@ -150,21 +150,22 @@ const osm = 'https://www.openstreetmap.org/?mlat=51.95815&mlon=5.88335#map=17/51
   summary::-webkit-details-marker {
     display: none;
   }
+  /* Plus/min getekend met twee balkjes, zodat ze exact in het midden staan */
   summary::after {
-    content: '+';
+    content: '';
     flex: none;
-    display: grid;
-    place-items: center;
     width: 32px;
     height: 32px;
     border-radius: 4px;
-    background: var(--geel);
-    font-family: var(--kop);
-    font-weight: 800;
-    font-size: 1.5rem;
+    background:
+      linear-gradient(var(--inkt), var(--inkt)) center / 14px 3px no-repeat,
+      linear-gradient(var(--inkt), var(--inkt)) center / 3px 14px no-repeat,
+      var(--geel);
   }
   details[open] summary::after {
-    content: '–';
+    background:
+      linear-gradient(var(--inkt), var(--inkt)) center / 14px 3px no-repeat,
+      var(--geel);
   }
   details p {
     margin: 0 0 1rem;
