@@ -43,6 +43,13 @@ const edities = defineCollection({
       )
       .default([]),
     fotoalbum: z.url().optional(),
+    /** Aanmeldlinks (bijv. een Tally-formulier). Zonder link toont de site "Aanmelden opent binnenkort". */
+    aanmelden: z
+      .object({
+        'dikke-banden-race': z.url().optional(),
+        beachvolleybal: z.url().optional(),
+      })
+      .optional(),
     sponsors: z.array(reference('sponsors')).default([]),
   }),
 });

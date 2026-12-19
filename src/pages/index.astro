@@ -16,6 +16,7 @@ import {
   isoDatum,
 } from '../lib/editie';
 import Dagprogramma from '../components/home/Dagprogramma.astro';
+import DoeMee from '../components/home/DoeMee.astro';
 import Fotostrip from '../components/home/Fotostrip.astro';
 import Praktisch from '../components/home/Praktisch.astro';
 import peloton from '../assets/fotos/peloton-2025.jpg';
@@ -135,6 +136,10 @@ const sportEvent = {
       ))}
     </ol>
   </section>
+
+  {editie && agendaZinvol(editie.data.status) && (
+    <DoeMee datum={editie.data.datum} programma={editie.data.programma} aanmelden={editie.data.aanmelden} />
+  )}
 
   {programma && (
     <Dagprogramma
