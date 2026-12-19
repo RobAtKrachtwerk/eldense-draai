@@ -1,0 +1,56 @@
+# Publiceert naar www.eldensedraai.nl (VedaWeb, via FTPS).
+# ALLEEN handmatig, en pas NA de livegang (tot dan draait daar WordPress).
+# Een agent start deze workflow nooit zonder expliciete opdracht van de eigenaar.
+name: Publiceer productie
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag of commit om te publiceren (leeg = main). Gebruik een eerdere commit om terug te draaien.
+        required: false
+      bevestiging:
+        description: Typ PUBLICEER om te bevestigen
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publiceer-productie
+  cancel-in-progress: false
+
+jobs:
+  publiceer:
+    name: Bouwen en uploaden naar productie
+    if: inputs.bevestiging == 'PUBLICEER'
+    runs-on: ubuntu-latest
+    environment:
+      name: productie
+      url: https://www.eldensedraai.nl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build voor productie
+        run: npm run build
+        env:
+          SITE_URL: https://www.eldensedraai.nl
+      - name: Uploaden via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_LIVE_USER }}
+          password: ${{ secrets.FTP_LIVE_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_LIVE_DIR || './' }}
+          state-name: .eldense-draai-sync-state.json
+          exclude: |
+            **/.well-known/**

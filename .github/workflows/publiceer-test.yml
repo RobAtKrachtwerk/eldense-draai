@@ -1,0 +1,58 @@
+# Publiceert main naar de testomgeving test.eldensedraai.nl (VedaWeb, via FTPS).
+# Handmatig starten met een andere branch/commit kan ook (bijv. om een PR te bekijken
+# of om terug te gaan naar een eerdere versie).
+name: Publiceer test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag of commit om te publiceren (leeg = main)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publiceer-test
+  cancel-in-progress: false
+
+jobs:
+  publiceer:
+    name: Bouwen en uploaden naar test
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      url: https://test.eldensedraai.nl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build voor test
+        run: npm run build
+        env:
+          PUBLIC_OMGEVING: test
+          SITE_URL: https://test.eldensedraai.nl
+      - name: Uploaden via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_TEST_USER }}
+          password: ${{ secrets.FTP_TEST_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_TEST_DIR || './' }}
+          state-name: .eldense-draai-sync-state.json
+          # De wachtwoordbeveiliging van DirectAdmin staat in .htaccess/.htpasswd: nooit overschrijven.
+          exclude: |
+            **/.htaccess
+            **/.htpasswd
+            **/.well-known/**

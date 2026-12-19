@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Basis from '../../layouts/Basis.astro';
+import { formatDatum } from '../../lib/editie';
+
+export async function getStaticPaths() {
+  const items = await getCollection('nieuws');
+  return items.map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+---
+<Basis titel={item.data.titel} omschrijving={item.data.samenvatting}>
+  <main>
+    <p><a href="/">← Home</a></p>
+    <article>
+      <h1>{item.data.titel}</h1>
+      <p><time datetime={item.data.datum.toISOString().slice(0, 10)}>{formatDatum(item.data.datum)}</time></p>
+      <Content />
+    </article>
+  </main>
+</Basis>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+</style>

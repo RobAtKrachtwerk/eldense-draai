@@ -1,0 +1,41 @@
+---
+/**
+ * Tijdelijke startpagina voor de fundamentfase. Laat zien dat de keten
+ * content → build → publicatie werkt. Wordt in de ontwerpfase vervangen.
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Basis from '../layouts/Basis.astro';
+import logo from '../assets/logo-eldense-draai.png';
+import { huidigeEditie, formatDatum } from '../lib/editie';
+
+const editie = await huidigeEditie();
+const nieuws = (await getCollection('nieuws')).sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
+---
+<Basis titel="Home">
+  <main>
+    <Image src={logo} alt="Logo van De Eldense Draai" width={320} loading="eager" />
+    <h1>De Eldense Draai {editie.data.jaar}</h1>
+    <p><strong>{formatDatum(editie.data.datum)}</strong> · {editie.data.locatie.naam}</p>
+    <p>Status: {editie.data.status}</p>
+    <p>Hier komt de nieuwe website van De Eldense Draai.</p>
+
+    <h2>Nieuws</h2>
+    <ul>
+      {nieuws.map((n) => (
+        <li><a href={`/nieuws/${n.id}/`}>{n.data.titel}</a></li>
+      ))}
+    </ul>
+  </main>
+</Basis>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  h1 {
+    color: var(--blauw);
+  }
+</style>

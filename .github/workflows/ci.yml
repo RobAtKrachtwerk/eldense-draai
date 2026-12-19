@@ -1,0 +1,66 @@
+# Kwaliteitspoort: draait bij elke Pull Request en bij elke push naar main.
+name: Controles
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bouwen:
+    name: Typecontrole, build en links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Typecontrole
+        run: npm run check
+      - name: Build (valideert ook alle content tegen de schema's)
+        run: npm run build
+      - name: Interne links controleren
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
+          fail: true
+
+  soort-wijziging:
+    # Bepaalt of een PR alleen content raakt (mag door een agent zelf live worden gezet)
+    # of ook iets anders (akkoord van de eigenaar nodig). Zie AGENTS.md.
+    name: Soort wijziging
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Gewijzigde bestanden indelen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          bestanden=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')
+          echo "Gewijzigde bestanden:"; echo "$bestanden"
+          buiten=$(echo "$bestanden" | grep -vE '^(src/content/|public/images/sponsors/)' || true)
+          if [ -n "$buiten" ]; then
+            echo "### Akkoord eigenaar nodig" >> "$GITHUB_STEP_SUMMARY"
+            echo "Deze PR raakt bestanden buiten de content:" >> "$GITHUB_STEP_SUMMARY"
+            echo "$buiten" | sed 's/^/- `/; s/$/`/' >> "$GITHUB_STEP_SUMMARY"
+            gh label create akkoord-eigenaar --repo "$REPO" --color F15C29 --description "Wijziging buiten content: eigenaar moet akkoord geven" 2>/dev/null || true
+            gh pr edit "$PR" --repo "$REPO" --add-label akkoord-eigenaar
+          else
+            echo "### Alleen content" >> "$GITHUB_STEP_SUMMARY"
+            echo "Een agent mag deze PR zelf mergen als alle controles groen zijn." >> "$GITHUB_STEP_SUMMARY"
+            gh pr edit "$PR" --repo "$REPO" --remove-label akkoord-eigenaar 2>/dev/null || true
+          fi

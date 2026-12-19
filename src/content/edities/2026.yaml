@@ -1,0 +1,15 @@
+jaar: 2026
+datum: 2026-06-21
+status: afgelast
+melding:
+  tekst: >-
+    Dorpsfeest De Eldense Draai ging in 2026 niet door. De wielerwedstrijden
+    zijn verplaatst naar Papendal.
+  link: /nieuws/2026-06-19-eldense-draai-gaat-niet-door/
+locatie:
+  naam: Op en rondom het plein De Brink, Elden
+programma:
+  - { tijd: "9:15", titel: Dames klasse 3 & 4, onderdeel: wielerronde, toelichting: 50 minuten }
+  - { tijd: "10:15", titel: Mannen klasse 3, onderdeel: wielerronde, toelichting: 50 minuten }
+  - { tijd: "11:20", titel: Mannen klasse 2, onderdeel: wielerronde, toelichting: 70 minuten }
+  - { tijd: "12:45", eindtijd: "14:00", titel: Liv Ladies Cup teams, onderdeel: wielerronde, toelichting: 60 minuten + 1 ronde }

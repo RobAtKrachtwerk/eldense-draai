@@ -1,0 +1,62 @@
+# Beheerhandleiding
+
+*Voor de eigenaar en voor wie het ooit van hem overneemt. Houd dit bestand actueel bij elke structurele wijziging.*
+
+## Overzicht: waar staat wat
+
+| Onderdeel | Waar | Toegang |
+|---|---|---|
+| Broncode + alle content | GitHub-repository (openbaar) | Eigenaar |
+| Hosting website + e-mail | VedaWeb (DirectAdmin) | Eigenaar |
+| Domein eldensedraai.nl | RegistrarHub via VedaWeb, DNS bij VedaWeb (`ns1/ns2.veda.nu`), DNSSEC aan | Eigenaar |
+| Testomgeving | `test.eldensedraai.nl` (subdomein bij VedaWeb, wachtwoord-beveiligd) | Eigenaar |
+| Productie | `www.eldensedraai.nl`. **Tot de livegang nog WordPress** | Eigenaar |
+| Foto-archief | Pixieset (stichtingeldensedraai.pixieset.com) + enkele oude Google Drive-mappen | Eigenaar |
+| Inschrijving Dikke Banden Race | Ready2Race | Extern |
+
+## Hoe een wijziging live komt
+
+1. Wijziging op een branch → Pull Request op GitHub.
+2. De workflow **Controles** bouwt de site, controleert content en links en labelt de PR (alleen content, of `akkoord-eigenaar`).
+3. Merge naar `main` → workflow **Publiceer test** zet de site op `test.eldensedraai.nl`.
+4. Na de livegang: workflow **Publiceer productie** (handmatig, typ `PUBLICEER`) zet `main` live.
+
+## Terugdraaien
+
+- **Snel:** GitHub → Actions → *Publiceer productie* (of *test*) → *Run workflow* → vul bij `ref` een eerdere commit of tag in → `PUBLICEER`.
+- **Netjes:** `git revert` van de foute commit via een PR. Na de merge wordt automatisch opnieuw gepubliceerd.
+
+## Eenmalige inrichting (checklist)
+
+- [ ] GitHub-repository aanmaken (openbaar) en deze code pushen
+- [ ] Tweestapsverificatie aan op GitHub en (indien mogelijk) VedaWeb
+- [ ] DirectAdmin → *SSL Certificates* → Let's Encrypt **inclusief `test.eldensedraai.nl`**
+- [ ] DirectAdmin → *Password Protected Directories* → map van `test.eldensedraai.nl` beveiligen
+- [ ] DirectAdmin → *FTP Management* → account **`deploy-test`** met als map alleen die van het testsubdomein
+- [ ] GitHub → Settings → Secrets and variables → Actions:
+  - Secrets: `FTP_SERVER` (bijv. `eldensedraai.nl`), `FTP_TEST_USER`, `FTP_TEST_PASSWORD`
+  - Variable (alleen als het FTP-account niet direct in de testmap uitkomt): `FTP_TEST_DIR`
+- [ ] GitHub → Settings → Rules → regel voor `main`: alleen via PR, check *Typecontrole, build en links* verplicht
+- [ ] GitHub → Settings → Environments → `productie`: *Required reviewers* = eigenaar (extra slot op productie)
+- [ ] Bij de livegang: account **`deploy-live`** (map `public_html`), secrets `FTP_LIVE_USER`, `FTP_LIVE_PASSWORD`
+- [ ] DMARC-record toevoegen in DirectAdmin DNS: `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:info@eldensedraai.nl`
+- [ ] Noodprocedure: herstelcodes van GitHub + VedaWeb-inlog veilig bij een bestuurslid
+
+## Lokaal werken
+
+```bash
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"   # Node 24
+npm ci
+npm run dev        # http://localhost:4321
+```
+
+## Jaarlijkse seizoenswissel (januari)
+
+1. Nieuw bestand `src/content/edities/<jaar>.yaml` met datum (Vaderdag = derde zondag van juni) en status `aangekondigd`.
+2. Status van de vorige editie op `afgelopen` (of `afgelast`) zetten en het fotoalbum toevoegen.
+3. Sponsoren nalopen (`actief: false` voor gestopte sponsoren).
+
+## Bekende aandachtspunten
+
+- `npm audit` meldt 4 "moderate" kwetsbaarheden in `css-what` (via `svgo`, alleen tijdens de build, niet op de live site). Dependabot neemt de fix mee zodra Astro die oppakt.
+- Productie publiceert via FTP. Dat is **niet atomair**: tijdens het uploaden (enkele seconden) kan een bezoeker een mix van oud en nieuw zien.

@@ -1,0 +1,54 @@
+---
+/**
+ * Basislayout. Nog zonder ontwerp: de restyling volgt in de ontwerpfase.
+ * Op de testomgeving (PUBLIC_OMGEVING=test) wordt de site uitgesloten van zoekmachines.
+ */
+interface Props {
+  titel: string;
+  omschrijving?: string;
+}
+const { titel, omschrijving = 'De Eldense Draai: het sportieve dorpsfeest van Elden op Vaderdag.' } = Astro.props;
+const isTest = import.meta.env.PUBLIC_OMGEVING === 'test';
+const volledigeTitel = titel === 'Home' ? 'De Eldense Draai' : `${titel} | De Eldense Draai`;
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{volledigeTitel}</title>
+    <meta name="description" content={omschrijving} />
+    {isTest && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    {isTest && <p class="testbalk">Testomgeving: niet de echte website.</p>}
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --blauw: #145e96;
+    --groen: #3c9725;
+    --geel: #fbd64a;
+    --oranje: #f15c29;
+    --antraciet: #262626;
+  }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--antraciet);
+    line-height: 1.6;
+  }
+  .testbalk {
+    margin: 0;
+    padding: 0.4rem 1rem;
+    background: var(--geel);
+    text-align: center;
+    font-weight: 600;
+  }
+</style>
