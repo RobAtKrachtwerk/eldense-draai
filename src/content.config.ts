@@ -43,6 +43,8 @@ const edities = defineCollection({
       )
       .default([]),
     fotoalbum: z.url().optional(),
+    /** Link naar de uitslagen (bijv. op de KNWU- of Rijncup-site). Geen namen van deelnemers in de repository. */
+    uitslagen: z.url().optional(),
     /** Aanmeldlinks (bijv. een Tally-formulier). Zonder link toont de site "Aanmelden opent binnenkort". */
     aanmelden: z
       .object({
@@ -101,4 +103,36 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { edities, sponsors, nieuws, praktisch, faq };
+/**
+ * Vaste pagina's (wielerronde, braderie, vrijwilligers, ...): src/content/paginas/<pagina>.md
+ * De tekst onder de streepjes is de hoofdtekst (Markdown). Gegevens die per jaar
+ * wisselen (datum, programma, aanmeldlinks) komen uit de editie, niet uit deze bestanden.
+ */
+const paginas = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/paginas' }),
+  schema: z.object({
+    titel: z.string(),
+    /** Korte omschrijving voor Google en bij het delen (max. 160 tekens). */
+    omschrijving: z.string().max(160),
+    /** Klein regeltje boven de titel, bijv. "Voor kinderen van 2 t/m 12 jaar". */
+    bovenkop: z.string().optional(),
+    /** Inleidende zin in de kop van de pagina. */
+    intro: z.string(),
+    /** Kernfeiten naast de tekst, bijv. { label: Afstand, waarde: Ruim 1,7 km per ronde }. */
+    feiten: z.array(z.object({ label: z.string(), waarde: z.string() })).default([]),
+  }),
+});
+
+/** Sponsorpakketten op /sponsoren/: src/content/sponsorpakketten.yaml */
+const sponsorpakketten = defineCollection({
+  loader: file('./src/content/sponsorpakketten.yaml'),
+  schema: z.object({
+    naam: z.string(),
+    /** Bijv. "€ 500 per jaar". Leeg = "Prijs op aanvraag". */
+    prijs: z.string().optional(),
+    /** Wat de sponsor ervoor terugkrijgt. Leeg = "Details volgen". */
+    voordelen: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { edities, sponsors, nieuws, praktisch, faq, paginas, sponsorpakketten };

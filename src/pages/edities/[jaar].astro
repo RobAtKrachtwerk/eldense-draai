@@ -1,0 +1,150 @@
+---
+import { getCollection, getEntries } from 'astro:content';
+import Basis from '../../layouts/Basis.astro';
+import ProgrammaLijst from '../../components/pagina/ProgrammaLijst.astro';
+import { alleEdities, formatDatum, statusLabel } from '../../lib/editie';
+
+export async function getStaticPaths() {
+  const edities = await alleEdities();
+  return edities.map((editie) => ({ params: { jaar: String(editie.data.jaar) }, props: { editie } }));
+}
+
+const { editie } = Astro.props;
+const { jaar, datum, status, melding, programma, fotoalbum, uitslagen, locatie } = editie.data;
+
+const onderdeelNaam = {
+  wielerronde: 'Ronde van Elden',
+  'dikke-banden-race': 'Dikke Banden Race',
+  beachvolleybal: 'Beachvolleybal',
+  braderie: 'Braderie',
+  feest: 'Feest op het plein',
+  overig: 'Overig',
+} as const;
+const perOnderdeel = (Object.keys(onderdeelNaam) as (keyof typeof onderdeelNaam)[])
+  .map((o) => ({ onderdeel: o, items: programma.filter((p) => p.onderdeel === o) }))
+  .filter((g) => g.items.length > 0);
+
+const sponsoren = editie.data.sponsors.length ? await getEntries(editie.data.sponsors) : [];
+const nieuws = (await getCollection('nieuws'))
+  .filter((n) => n.data.datum.getFullYear() === jaar)
+  .sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
+const leeg = !fotoalbum && !uitslagen && perOnderdeel.length === 0 && sponsoren.length === 0 && nieuws.length === 0;
+---
+<Basis titel={`Editie ${jaar}`} omschrijving={`De Eldense Draai ${jaar}: ${formatDatum(datum)}. Programma, foto's en nieuws.`}>
+  <header class="ekop">
+    <div class="container">
+      <p class="ekop__boven"><a href="/edities/">Archief</a> · {statusLabel[status].tekst}</p>
+      <h1>De Eldense Draai {jaar}</h1>
+      <p class="ekop__intro">{formatDatum(datum)} · {locatie.naam}</p>
+      {melding && (
+        <p class="ekop__melding">
+          {melding.tekst}
+          {melding.link && <> <a href={melding.link}>Lees meer</a></>}
+        </p>
+      )}
+      {(fotoalbum || uitslagen) && (
+        <p class="ekop__knoppen">
+          {fotoalbum && <a class="knop knop--geel" href={fotoalbum}>Bekijk de foto's</a>}
+          {uitslagen && <a class="knop knop--rand" href={uitslagen}>Uitslagen</a>}
+        </p>
+      )}
+    </div>
+  </header>
+  <div class="finishvlag" aria-hidden="true"></div>
+
+  <div class="container sectie editie">
+    {perOnderdeel.length > 0 && (
+      <section aria-labelledby="programma-titel">
+        <h2 id="programma-titel" class="sectiekop">Programma</h2>
+        {perOnderdeel.map((g) => (
+          <>
+            <h3>{onderdeelNaam[g.onderdeel]}</h3>
+            <ProgrammaLijst items={g.items} />
+          </>
+        ))}
+      </section>
+    )}
+
+    {sponsoren.length > 0 && (
+      <section aria-labelledby="sponsoren-titel">
+        <h2 id="sponsoren-titel" class="sectiekop">Sponsoren</h2>
+        <ul class="editie__sponsoren">
+          {sponsoren.map((s) => <li>{s.data.website ? <a href={s.data.website}>{s.data.naam}</a> : s.data.naam}</li>)}
+        </ul>
+      </section>
+    )}
+
+    {nieuws.length > 0 && (
+      <section aria-labelledby="nieuws-titel">
+        <h2 id="nieuws-titel" class="sectiekop">Nieuws</h2>
+        <ul class="editie__nieuws">
+          {nieuws.map((n) => <li><a href={`/nieuws/${n.id}/`}>{n.data.titel}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {leeg && <p>Van deze editie hebben we (nog) geen programma, foto's of nieuws online.</p>}
+
+    <p><a href="/edities/">← Alle edities</a></p>
+  </div>
+</Basis>
+
+<style>
+  .ekop {
+    background: var(--nacht);
+    color: #fff;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .ekop__boven {
+    margin: 0 0 0.75rem;
+    color: var(--geel);
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .ekop a {
+    color: var(--geel);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 900;
+  }
+  .ekop__intro {
+    margin: 1.25rem 0 0;
+    font-size: 1.1875rem;
+  }
+  .ekop__melding {
+    margin: 1rem 0 0;
+    max-width: 44rem;
+    padding: 0.75rem 1rem;
+    border-left: 6px solid var(--oranje);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .ekop__knoppen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.75rem 0 0;
+  }
+  .ekop__knoppen .knop--geel {
+    color: var(--inkt);
+  }
+  .editie {
+    display: grid;
+    gap: 2.5rem;
+    max-width: calc(48rem + 2 * var(--rand));
+  }
+  .editie section > h3 {
+    font-size: 1.375rem;
+    margin: 1.5rem 0 0.75rem;
+  }
+  .editie ul:not([class*='plijst']) {
+    margin: 1rem 0 0;
+    padding-left: 1.25rem;
+  }
+  .editie > p {
+    margin: 0;
+  }
+</style>

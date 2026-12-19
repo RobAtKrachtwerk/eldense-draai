@@ -1,0 +1,17 @@
+# Sponsorpakketten op /sponsoren/. Volgorde = volgorde op de site.
+# Laat `prijs` weg voor "Prijs op aanvraag" en `voordelen` voor "Details volgen".
+# Voorbeeld:
+# - id: goud
+#   naam: Goud
+#   prijs: € 500 per jaar
+#   voordelen:
+#     - Logo op de website en op de dranghekken
+#     - Vermelding op social media
+- id: hoofdsponsor
+  naam: Hoofdsponsor
+- id: goud
+  naam: Goud
+- id: zilver
+  naam: Zilver
+- id: vriend
+  naam: Vriend van de Draai

@@ -1,0 +1,29 @@
+# Instellingen voor de PRODUCTIESITE www.eldensedraai.nl (VedaWeb, Apache/LiteSpeed).
+# Let op: de testomgeving gebruikt dit bestand NIET (daar staat de wachtwoordbeveiliging
+# in .htaccess, die de publicatie bewust niet overschrijft). Zie docs/04-migratieplan.md §4.5.
+
+ErrorDocument 404 /404.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Eén adres: https://www.eldensedraai.nl
+  RewriteCond %{HTTP_HOST} ^eldensedraai\.nl$ [NC]
+  RewriteRule ^ https://www.eldensedraai.nl%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP_HOST} ^www\.eldensedraai\.nl$ [NC]
+  RewriteRule ^ https://www.eldensedraai.nl%{REQUEST_URI} [R=301,L]
+
+  # Oude WordPress-adressen naar de nieuwe pagina's.
+  # (/wielerronde/, /beachvolleybal/, /braderie/, /dikke-banden-race/ en /vrijwilligers/ bestaan gewoon.)
+  RewriteRule ^fotos/?$ /edities/ [R=301,L]
+  RewriteRule ^persbericht/?$ /nieuws/2026-06-19-eldense-draai-gaat-niet-door/ [R=301,L]
+  RewriteRule ^(comments/)?feed/?$ /nieuws/ [R=301,L]
+  RewriteRule ^author/ / [R=301,L]
+  RewriteRule ^wp-sitemap.*\.xml$ /sitemap-index.xml [R=301,L]
+
+  # WordPress bestaat niet meer: zeg dat ook tegen bots ("410 Gone").
+  RewriteRule ^(wp-admin|wp-includes)(/.*)?$ - [G,L]
+  RewriteRule ^(wp-login|xmlrpc)\.php$ - [G,L]
+</IfModule>

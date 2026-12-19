@@ -57,11 +57,11 @@ const eerdereEdities = (await alleEdities()).filter((e) => e.data.jaar < jaar);
 const nieuws = (await getCollection('nieuws')).sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
 
 const onderdelen = [
-  { titel: 'Ronde van Elden', tekst: 'KNWU-wedstrijd door de straten van Elden. Telt mee voor de Rijncup.', foto: rondeFoto, alt: 'Renners in de bocht tijdens de Ronde van Elden' },
-  { titel: 'Dikke Banden Race', tekst: 'Kinderrace op de eigen fiets, voor kinderen van 2 tot en met 12 jaar.', foto: dikkeBanden, alt: 'Kinderen in gele shirts op hun fietsjes bij de start' },
-  { titel: 'Beachvolleybal', tekst: 'Toernooi op het zandveld, maximaal 12 teams.', foto: beachFoto, alt: 'Een speelster slaat de bal over het net op het zandveld' },
-  { titel: 'Braderie', tekst: 'Kramen langs de Rijksweg-West en de Klapstraat.', foto: braderieFoto, alt: 'Kramen onder witte luifels op de braderie' },
-  { titel: 'Feest op het plein', tekst: 'Muziek, horeca en spel voor de kinderen.', foto: feestFoto, alt: 'Juichende kinderen en ouders bij de start' },
+  { href: '/wielerronde/', titel: 'Ronde van Elden', tekst: 'KNWU-wedstrijd door de straten van Elden. Telt mee voor de Rijncup.', foto: rondeFoto, alt: 'Renners in de bocht tijdens de Ronde van Elden' },
+  { href: '/dikke-banden-race/', titel: 'Dikke Banden Race', tekst: 'Kinderrace op de eigen fiets, voor kinderen van 2 tot en met 12 jaar.', foto: dikkeBanden, alt: 'Kinderen in gele shirts op hun fietsjes bij de start' },
+  { href: '/beachvolleybal/', titel: 'Beachvolleybal', tekst: 'Toernooi op het zandveld, maximaal 12 teams.', foto: beachFoto, alt: 'Een speelster slaat de bal over het net op het zandveld' },
+  { href: '/braderie/', titel: 'Braderie', tekst: 'Kramen langs de Rijksweg-West en de Klapstraat.', foto: braderieFoto, alt: 'Kramen onder witte luifels op de braderie' },
+  { href: undefined, titel: 'Feest op het plein', tekst: 'Muziek, horeca en spel voor de kinderen.', foto: feestFoto, alt: 'Juichende kinderen en ouders bij de start' },
 ];
 
 const sportEvent = {
@@ -129,7 +129,7 @@ const sportEvent = {
           <Image class="onderdelen__foto" src={o.foto} alt={o.alt} widths={[320, 480]} sizes="(min-width: 1080px) 220px, (min-width: 600px) 45vw, 100vw" quality={70} />
           <div class="onderdelen__tekst">
             <span class="onderdelen__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{o.titel}</h3>
+            <h3>{o.href ? <a href={o.href}>{o.titel}</a> : o.titel}</h3>
             <p>{o.tekst}</p>
           </div>
         </li>
@@ -212,11 +212,7 @@ const sportEvent = {
         <ul class="archief__jaren">
           {eerdereEdities.map((e) => (
             <li>
-              {e.data.fotoalbum
-                ? <a href={e.data.fotoalbum}>{e.data.jaar}</a>
-                : e.data.melding?.link
-                  ? <a href={e.data.melding.link}>{e.data.jaar}</a>
-                  : <span>{e.data.jaar}</span>}
+              <a href={`/edities/${e.data.jaar}/`}>{e.data.jaar}</a>
               <span class="archief__status">{e.data.fotoalbum ? "Foto's" : statusLabel[e.data.status].tekst}</span>
             </li>
           ))}
@@ -229,6 +225,7 @@ const sportEvent = {
                 <li><a href={`/nieuws/${n.id}/`}>{n.data.titel}</a></li>
               ))}
             </ul>
+            <p class="archief__meer"><a href="/nieuws/">Alle nieuws</a> · <a href="/edities/">Alle edities</a></p>
           </>
         )}
       </div>
@@ -256,6 +253,32 @@ const sportEvent = {
 </script>
 
 <style>
+  .archief__meer {
+    margin: 1rem 0 0;
+    font-weight: 600;
+  }
+  .archief__meer a {
+    color: var(--geel);
+  }
+
+  .onderdelen > li {
+    position: relative;
+  }
+  .onderdelen h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .onderdelen h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .onderdelen h3 a:hover,
+  .onderdelen h3 a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+
   /* Held */
   .held {
     display: flex;

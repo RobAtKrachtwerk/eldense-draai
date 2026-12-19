@@ -6,12 +6,20 @@
 import '../styles/global.css';
 import Kop from '../components/Kop.astro';
 import Voet from '../components/Voet.astro';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import standaardDeelfoto from '../assets/fotos/peloton-2025.jpg';
 
 interface Props {
   titel: string;
   omschrijving?: string;
+  /** Foto die WhatsApp, Facebook e.d. tonen bij het delen van de pagina. */
+  deelafbeelding?: ImageMetadata;
 }
-const { titel, omschrijving = 'De Eldense Draai: het sportieve dorpsfeest van Elden op Vaderdag.' } = Astro.props;
+const { titel, omschrijving = 'De Eldense Draai: het sportieve dorpsfeest van Elden op Vaderdag.', deelafbeelding } = Astro.props;
+// Deelafbeelding op het standaardformaat 1200x630, bijgesneden uit de foto van de pagina.
+const deel = await getImage({ src: deelafbeelding ?? standaardDeelfoto, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
+const paginaUrl = new URL(Astro.url.pathname, Astro.site);
 const isTest = import.meta.env.PUBLIC_OMGEVING === 'test';
 const volledigeTitel = titel === 'Home' ? 'De Eldense Draai' : `${titel} | De Eldense Draai`;
 ---
@@ -24,7 +32,17 @@ const volledigeTitel = titel === 'Home' ? 'De Eldense Draai' : `${titel} | De El
     <meta name="description" content={omschrijving} />
     {isTest && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#0b3a5e" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={paginaUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:site_name" content="De Eldense Draai" />
+    <meta property="og:title" content={volledigeTitel} />
+    <meta property="og:description" content={omschrijving} />
+    <meta property="og:url" content={paginaUrl} />
+    <meta property="og:image" content={new URL(deel.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />

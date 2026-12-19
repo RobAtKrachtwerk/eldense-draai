@@ -1,0 +1,97 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import { alleEdities, formatDatum, statusLabel } from '../../lib/editie';
+import foto from '../../assets/fotos/podium-dames-2025.jpg';
+
+const edities = await alleEdities();
+---
+<Basis titel="Archief" omschrijving="Alle edities van de Eldense Draai: programma's, foto's en nieuws van eerdere jaren." deelafbeelding={foto}>
+  <header class="akop">
+    <div class="container">
+      <p class="akop__boven">Archief</p>
+      <h1>Alle edities</h1>
+      <p class="akop__intro">Terugkijken op eerdere jaren: programma's, foto's en nieuws.</p>
+    </div>
+  </header>
+  <div class="finishvlag" aria-hidden="true"></div>
+
+  <div class="container sectie">
+    <ul class="edities">
+      {edities.map((e) => (
+        <li>
+          <a href={`/edities/${e.data.jaar}/`}>
+            <span class="edities__jaar">{e.data.jaar}</span>
+            <span class="edities__datum">{formatDatum(e.data.datum)}</span>
+            <span class="edities__status">{e.data.fotoalbum ? `${statusLabel[e.data.status].tekst} · foto's` : statusLabel[e.data.status].tekst}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="edities__nb">Wil je dat een foto wordt verwijderd? Mail ons op <a href="mailto:info@eldensedraai.nl">info@eldensedraai.nl</a>, dan regelen we dat zo snel mogelijk.</p>
+  </div>
+</Basis>
+
+<style>
+  .akop {
+    background: var(--nacht);
+    color: #fff;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .akop__boven {
+    margin: 0 0 0.75rem;
+    color: var(--geel);
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 900;
+  }
+  .akop__intro {
+    margin: 1.25rem 0 0;
+    font-size: 1.1875rem;
+  }
+  .edities {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    gap: 1rem;
+  }
+  .edities a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 2px solid var(--inkt);
+    border-radius: var(--hoek);
+    color: var(--inkt);
+    text-decoration: none;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .edities a:hover,
+  .edities a:focus-visible {
+    background: var(--geel);
+  }
+  .edities__jaar {
+    font-family: var(--kop);
+    font-weight: 900;
+    font-size: 3rem;
+    line-height: 1;
+  }
+  .edities__datum {
+    font-weight: 600;
+  }
+  .edities__status {
+    color: var(--grijs);
+    font-size: 0.9375rem;
+  }
+  .edities__nb {
+    margin: 2rem 0 0;
+    color: var(--grijs);
+  }
+</style>

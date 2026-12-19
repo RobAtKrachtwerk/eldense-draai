@@ -1,0 +1,24 @@
+---
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import Oproep from '../components/pagina/Oproep.astro';
+import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
+import foto from '../assets/fotos/braderie-2025.jpg';
+
+const editie = await huidigeEditie();
+const { datum, status } = editie.data;
+const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Kraam op de braderie');
+---
+<Inhoudspagina
+  pagina="braderie"
+  foto={foto}
+  fotoAlt="Kramen onder witte luifels op de braderie, 2025"
+  extraFeiten={agendaZinvol(status) ? [{ label: 'Wanneer', waarde: formatDatum(datum) }] : []}
+>
+  <Oproep
+    slot="zijkant"
+    titel="Kraam huren?"
+    tekst="Mail ons wat je wilt verkopen of laten zien, dan nemen we contact met je op."
+    knop="Mail info@eldensedraai.nl"
+    href={mail}
+  />
+</Inhoudspagina>

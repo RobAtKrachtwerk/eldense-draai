@@ -12,12 +12,14 @@ const editie = await huidigeEditie();
 const toonAgenda = agendaZinvol(editie.data.status);
 
 const menu = [
-  { href: '/#programma', label: 'Programma' },
-  { href: '/#onderdelen', label: 'Onderdelen' },
-  { href: '/#meedoen', label: 'Meedoen' },
-  { href: '/#sponsoren', label: 'Sponsoren' },
-  { href: '/#archief', label: 'Archief' },
+  { href: '/wielerronde/', label: 'Wielerronde' },
+  { href: '/dikke-banden-race/', label: 'Dikke Banden Race' },
+  { href: '/beachvolleybal/', label: 'Beachvolleybal' },
+  { href: '/braderie/', label: 'Braderie' },
+  { href: '/sponsoren/', label: 'Sponsoren' },
+  { href: '/edities/', label: 'Archief' },
 ];
+const huidig = Astro.url.pathname;
 ---
 <header class="kop">
   <div class="container kop__binnen">
@@ -30,7 +32,7 @@ const menu = [
     </button>
     <nav id="hoofdmenu" class="kop__menu" aria-label="Hoofdmenu">
       <ul>
-        {menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        {menu.map((item) => <li><a href={item.href} aria-current={huidig.startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>)}
       </ul>
       {toonAgenda && <a class="knop knop--geel kop__agenda" href="/eldense-draai.ics">Zet in je agenda</a>}
     </nav>
@@ -102,6 +104,12 @@ const menu = [
     color: var(--inkt);
     text-decoration: none;
   }
+  .kop__menu ul a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--geel);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.35em;
+  }
   .kop__menu ul a:hover {
     color: var(--blauw);
     text-decoration: underline;
@@ -116,7 +124,7 @@ const menu = [
     display: none;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 1100px) {
     :global(.menu-js) .kop__menuknop {
       display: inline-flex;
       align-items: center;
