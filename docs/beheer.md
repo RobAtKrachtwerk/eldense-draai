@@ -9,7 +9,7 @@
 | Broncode + alle content | GitHub: [RobAtKrachtwerk/eldense-draai](https://github.com/RobAtKrachtwerk/eldense-draai) (openbaar) | Eigenaar |
 | Hosting website + e-mail | VedaWeb (DirectAdmin) | Eigenaar |
 | Domein eldensedraai.nl | RegistrarHub via VedaWeb, DNS bij VedaWeb (`ns1/ns2.veda.nu`), DNSSEC aan | Eigenaar |
-| Testomgeving | `test.eldensedraai.nl` (subdomein bij VedaWeb, wachtwoord-beveiligd) | Eigenaar |
+| Testomgeving | `test.eldensedraai.nl`: in DirectAdmin een **apart domein**, map `domains/test.eldensedraai.nl/public_html`, wachtwoord-beveiligd | Eigenaar |
 | Productie | `www.eldensedraai.nl`. **Tot de livegang nog WordPress** | Eigenaar |
 | Foto-archief | Pixieset (stichtingeldensedraai.pixieset.com) + enkele oude Google Drive-mappen | Eigenaar |
 | Inschrijving Dikke Banden Race | Ready2Race | Extern |
@@ -30,9 +30,9 @@
 
 - [x] GitHub-repository aanmaken (openbaar) en deze code pushen *(19-12-2026)*
 - [ ] Tweestapsverificatie aan op GitHub en (indien mogelijk) VedaWeb
-- [ ] DirectAdmin → *SSL Certificates* → Let's Encrypt **inclusief `test.eldensedraai.nl`**
-- [ ] DirectAdmin → *Password Protected Directories* → map van `test.eldensedraai.nl` beveiligen
-- [ ] DirectAdmin → *FTP Management* → account **`deploy-test`** met als map alleen die van het testsubdomein
+- [ ] DirectAdmin → *SSL/TLS Certificates* → tab *ACME settings*: ACME aanzetten (Let's Encrypt). Daarna *Provision now* (eventueel met `test.eldensedraai.nl` rechtsboven geselecteerd). Nodig voor `test.` én voor het automatisch vernieuwen van het hoofdcertificaat
+- [ ] DirectAdmin → *Password Protected Directories* → map `domains/test.eldensedraai.nl/public_html` beveiligen
+- [ ] DirectAdmin → *FTP Management* → account **`deploy-test`**, Directory *Custom*: `/home/<gebruiker>/domains/test.eldensedraai.nl/public_html`
 - [ ] GitHub → Settings → Secrets and variables → Actions:
   - Secrets: `FTP_SERVER` (bijv. `eldensedraai.nl`), `FTP_TEST_USER`, `FTP_TEST_PASSWORD`
   - Variable (alleen als het FTP-account niet direct in de testmap uitkomt): `FTP_TEST_DIR`
