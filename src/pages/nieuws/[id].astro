@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Basis from '../../layouts/Basis.astro';
-import { formatDatum } from '../../lib/editie';
+import { formatDatum, isoDatum } from '../../lib/editie';
 
 export async function getStaticPaths() {
   const items = await getCollection('nieuws');
@@ -12,20 +12,36 @@ const { item } = Astro.props;
 const { Content } = await render(item);
 ---
 <Basis titel={item.data.titel} omschrijving={item.data.samenvatting}>
-  <main>
-    <p><a href="/">← Home</a></p>
-    <article>
-      <h1>{item.data.titel}</h1>
-      <p><time datetime={item.data.datum.toISOString().slice(0, 10)}>{formatDatum(item.data.datum)}</time></p>
+  <article class="container artikel">
+    <p class="artikel__soort">{item.data.type === 'persbericht' ? 'Persbericht' : 'Nieuws'} · <time datetime={isoDatum(item.data.datum)}>{formatDatum(item.data.datum)}</time></p>
+    <h1>{item.data.titel}</h1>
+    <div class="artikel__tekst">
       <Content />
-    </article>
-  </main>
+    </div>
+    <p><a href="/">← Terug naar de homepage</a></p>
+  </article>
 </Basis>
 
 <style>
-  main {
-    max-width: 40rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
+  .artikel {
+    max-width: calc(44rem + 2 * var(--rand));
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .artikel__soort {
+    margin: 0 0 0.75rem;
+    font-family: var(--kop);
+    font-weight: 700;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blauw);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    margin-bottom: 1.5rem;
+  }
+  .artikel__tekst :global(h2) {
+    font-size: 2rem;
+    margin: 2rem 0 0.5rem;
   }
 </style>

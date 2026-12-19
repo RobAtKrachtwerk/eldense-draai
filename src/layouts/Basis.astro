@@ -1,8 +1,12 @@
 ---
 /**
- * Basislayout. Nog zonder ontwerp: de restyling volgt in de ontwerpfase.
+ * Basislayout met kop en voettekst (ontwerprichting "Koersdag").
  * Op de testomgeving (PUBLIC_OMGEVING=test) wordt de site uitgesloten van zoekmachines.
  */
+import '../styles/global.css';
+import Kop from '../components/Kop.astro';
+import Voet from '../components/Voet.astro';
+
 interface Props {
   titel: string;
   omschrijving?: string;
@@ -19,35 +23,30 @@ const volledigeTitel = titel === 'Home' ? 'De Eldense Draai' : `${titel} | De El
     <title>{volledigeTitel}</title>
     <meta name="description" content={omschrijving} />
     {isTest && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#0b3a5e" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
   </head>
   <body>
+    <a class="naar-inhoud" href="#inhoud">Naar de inhoud</a>
     {isTest && <p class="testbalk">Testomgeving: niet de echte website.</p>}
-    <slot />
+    <Kop />
+    <main id="inhoud">
+      <slot />
+    </main>
+    <Voet />
   </body>
 </html>
 
-<style is:global>
-  :root {
-    --blauw: #145e96;
-    --groen: #3c9725;
-    --geel: #fbd64a;
-    --oranje: #f15c29;
-    --antraciet: #262626;
-  }
-  body {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-    color: var(--antraciet);
-    line-height: 1.6;
-  }
+<style>
   .testbalk {
     margin: 0;
     padding: 0.4rem 1rem;
-    background: var(--geel);
+    background: var(--oranje);
+    color: var(--inkt);
     text-align: center;
     font-weight: 600;
   }

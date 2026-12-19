@@ -1,0 +1,52 @@
+---
+/** Voettekst van elke pagina. */
+---
+<footer class="voet">
+  <div class="container voet__binnen">
+    <p><strong>Stichting De Eldense Draai</strong> · <a href="mailto:info@eldensedraai.nl">info@eldensedraai.nl</a></p>
+    <nav aria-label="Sociale media">
+      <ul>
+        <li><a href="https://www.facebook.com/eldensedraai">Facebook</a></li>
+        <li><a href="https://www.instagram.com/eldensedraai/">Instagram</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .voet {
+    background: var(--nacht);
+    color: var(--nevel);
+    font-size: 0.9375rem;
+  }
+  .voet__binnen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 2.5rem;
+  }
+  p {
+    margin: 0;
+  }
+  strong {
+    color: #fff;
+  }
+  a {
+    color: var(--geel);
+  }
+  a:hover {
+    color: #fff;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 1.25rem;
+  }
+  ul a {
+    color: var(--nevel);
+  }
+</style>

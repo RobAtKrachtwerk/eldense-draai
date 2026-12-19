@@ -1,0 +1,159 @@
+/*
+ * Huisstijl "Koersdag" (gekozen ontwerprichting A, zie docs/06-ontwerp.md).
+ * Lettertypen staan lokaal (Fontsource), dus geen verzoeken naar Google Fonts.
+ */
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-800.css';
+
+:root {
+  /* Merkkleuren uit het logo */
+  --blauw: #145e96;
+  --groen: #3c9725;
+  --geel: #fbd64a;
+  --oranje: #f15c29;
+
+  /* Afgeleide kleuren (contrast gecontroleerd op WCAG 2.2 AA) */
+  --nacht: #0b3a5e; /* donkerblauw vlak, wit erop 11:1 */
+  --inkt: #16181b; /* tekst */
+  --grijs: #4a5563; /* secundaire tekst op wit, 7.4:1 */
+  --lijn: #e3e6ea;
+  --vlak: #f2f4f6;
+  --nevel: #d6e4ef; /* lichte tekst op --nacht */
+
+  --kop: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --tekst: 'Barlow', system-ui, sans-serif;
+  --breedte: 1200px;
+  --rand: clamp(20px, 4vw, 40px);
+  --hoek: 6px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--tekst);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--inkt);
+  background: #fff;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--blauw);
+  text-underline-offset: 0.15em;
+}
+a:hover {
+  color: var(--nacht);
+}
+:focus-visible {
+  outline: 3px solid var(--oranje);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--kop);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  margin: 0;
+}
+
+.container {
+  max-width: var(--breedte);
+  margin-inline: auto;
+  padding-inline: var(--rand);
+}
+
+.sectiekop {
+  font-size: clamp(2.375rem, 5vw, 3.5rem);
+  margin-bottom: 0.5rem;
+}
+.intro {
+  margin: 0 0 2rem;
+  color: var(--grijs);
+  max-width: 60ch;
+}
+
+/* Knoppen */
+.knop {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  font-family: var(--kop);
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  border: 2px solid transparent;
+}
+.knop--geel {
+  background: var(--geel);
+  color: var(--inkt);
+}
+.knop--geel:hover {
+  background: #f5c816;
+  color: var(--inkt);
+}
+.knop--rand {
+  border-color: currentColor;
+  color: #fff;
+}
+.knop--rand:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+/* Finishvlag als scheiding */
+.finishvlag {
+  height: 24px;
+  background: repeating-conic-gradient(var(--inkt) 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+}
+
+.visueel-verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.naar-inhoud {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 10;
+  background: var(--geel);
+  color: var(--inkt);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+}
+.naar-inhoud:focus {
+  top: 1rem;
+}
