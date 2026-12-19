@@ -1,0 +1,24 @@
+---
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import Oproep from '../components/pagina/Oproep.astro';
+import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
+import foto from '../assets/fotos/strip-publiek-2025.jpg';
+
+const editie = await huidigeEditie();
+const { datum, status } = editie.data;
+const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Ik help mee als vrijwilliger');
+---
+<Inhoudspagina
+  pagina="vrijwilligers"
+  foto={foto}
+  fotoAlt="Zwaaiend publiek langs de dranghekken onder de bomen, 2025"
+  extraFeiten={agendaZinvol(status) ? [{ label: 'Wanneer', waarde: formatDatum(datum) }] : []}
+>
+  <Oproep
+    slot="zijkant"
+    titel="Ik help mee!"
+    tekst="Laat weten bij welke taak je wilt helpen en wanneer je kunt."
+    knop="Mail info@eldensedraai.nl"
+    href={mail}
+  />
+</Inhoudspagina>

@@ -1,0 +1,24 @@
+---
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import Oproep from '../components/pagina/Oproep.astro';
+import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
+import foto from '../assets/fotos/beachteam-2023.jpg';
+
+const editie = await huidigeEditie();
+const { datum, status, aanmelden } = editie.data;
+const actueel = agendaZinvol(status);
+---
+<Inhoudspagina
+  pagina="beachvolleybal"
+  foto={foto}
+  fotoAlt="Een beachvolleybalteam in blauwe shirts poseert op het zandveld op het plein, 2023"
+  extraFeiten={actueel ? [{ label: 'Wanneer', waarde: formatDatum(datum) }, { label: 'Waar', waarde: 'Zandveld op het plein De Brink' }] : []}
+>
+  <Oproep
+    slot="zijkant"
+    titel="Schrijf je team in"
+    tekst="Maximaal 12 teams. Vol is vol!"
+    knop="Naar het inschrijfformulier"
+    href={actueel ? aanmelden?.beachvolleybal : undefined}
+  />
+</Inhoudspagina>

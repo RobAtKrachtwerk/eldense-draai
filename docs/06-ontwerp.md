@@ -53,3 +53,23 @@ Staan in `src/assets/fotos/` (origineel, van de huidige site, editie 2025). Astr
 Nieuwe secties of pagina's volgen dezelfde bouwstenen: `.container`, `.sectie`, `.sectiekop`, `.intro`, `.knop knop--geel`, `.finishvlag`. Zulke wijzigingen vallen onder "ontwerp" en gaan dus via een PR met akkoord van de eigenaar (zie `AGENTS.md`).
 
 Het ontwerpcanvas met alle drie de richtingen staat als privé-artifact in het Claude-account van de eigenaar.
+
+## Pagina's (december 2026)
+
+| Adres | Tekst uit | Wat per jaar wisselt (uit de editie) |
+|---|---|---|
+| `/wielerronde/` | `paginas/wielerronde.md` | datum, starttijden per klasse |
+| `/dikke-banden-race/` | `paginas/dikke-banden-race.md` | datum + starttijd, aanmeldlink (`aanmelden.dikke-banden-race`) |
+| `/beachvolleybal/` | `paginas/beachvolleybal.md` | datum, inschrijflink (`aanmelden.beachvolleybal`) |
+| `/braderie/` | `paginas/braderie.md` | datum |
+| `/sponsoren/` | `paginas/sponsoren.md` + `sponsorpakketten.yaml` | sponsoren van de editie (anders alle actieve) |
+| `/bewoners/`, `/vrijwilligers/`, `/contact/`, `/privacy/` | `paginas/<naam>.md` | datum, eerste/laatste start (bewoners) |
+| `/edities/`, `/edities/<jaar>/` | `edities/<jaar>.yaml` | programma, foto's (`fotoalbum`), uitslagen (`uitslagen`, alleen een link: geen namen in de repository), nieuws van dat jaar |
+| `/nieuws/` | `nieuws/*.md` | |
+| `/404.html` | `src/pages/404.astro` | |
+
+Alle vaste pagina's gebruiken het sjabloon `src/components/pagina/Inhoudspagina.astro`: blauwe kop met titel, intro en foto, finishvlag, tekst met kernfeiten en een actieblok (`Oproep.astro`) ernaast. De foto van de pagina is ook de deelafbeelding (1200 x 630) voor WhatsApp en Facebook.
+
+Menu: Wielerronde · Dikke Banden Race · Beachvolleybal · Braderie · Sponsoren · Archief; onder 1100 px klapt het in achter de menuknop. Vrijwilligers, bewoners, nieuws, contact en privacy staan in de voettekst.
+
+Formulieren (vrijwilligers, contact, kraam, sponsor) zijn nog mail-links; het eigen PHP-formulier volgt in een aparte stap.

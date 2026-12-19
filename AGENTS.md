@@ -43,6 +43,9 @@ Lokaal op de Mac van de eigenaar staat Node 24 via Homebrew. Gebruik
 | `src/content/edities/<jaar>.yaml` | Eén jaargang | `datum`, `status` (stuurt de hele site aan), `melding`, `programma[]`, `sponsors[]` |
 | `src/content/sponsors/<slug>.yaml` | Eén sponsor | `naam`, `niveau`, `logo` (pad naar afbeelding), `website` |
 | `src/content/nieuws/<jjjj-mm-dd-slug>.md` | Nieuws/persbericht | `titel`, `datum`, `samenvatting`, `type` |
+| `src/content/paginas/<pagina>.md` | Tekst van een vaste pagina (wielerronde, braderie, vrijwilligers, privacy, ...) | `titel`, `omschrijving`, `intro`, `feiten[]` + Markdown |
+| `src/content/sponsorpakketten.yaml` | Sponsorpakketten op `/sponsoren/` | `naam`, `prijs`, `voordelen[]` |
+| `src/content/praktisch.yaml`, `faq.yaml` | Praktische info en veelgestelde vragen op de homepage | `titel`/`tekst`, `vraag`/`antwoord` |
 
 De lopende editie is de editie met het hoogste jaartal.
 

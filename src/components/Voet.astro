@@ -3,8 +3,31 @@
 ---
 <footer class="voet">
   <div class="container voet__binnen">
-    <p><strong>Stichting De Eldense Draai</strong> · <a href="mailto:info@eldensedraai.nl">info@eldensedraai.nl</a></p>
-    <nav aria-label="Sociale media">
+    <div class="voet__over">
+      <p><strong>Stichting De Eldense Draai</strong></p>
+      <p>Het sportieve dorpsfeest van Elden, elk jaar op Vaderdag.</p>
+      <p><a href="mailto:info@eldensedraai.nl">info@eldensedraai.nl</a></p>
+    </div>
+    <nav class="voet__nav" aria-label="Meedoen">
+      <h2>Meedoen</h2>
+      <ul>
+        <li><a href="/vrijwilligers/">Vrijwilligers</a></li>
+        <li><a href="/sponsoren/">Sponsor worden</a></li>
+        <li><a href="/braderie/">Kraam huren</a></li>
+        <li><a href="/bewoners/">Voor bewoners</a></li>
+      </ul>
+    </nav>
+    <nav class="voet__nav" aria-label="Meer">
+      <h2>Meer</h2>
+      <ul>
+        <li><a href="/nieuws/">Nieuws</a></li>
+        <li><a href="/edities/">Archief en foto's</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </nav>
+    <nav class="voet__nav" aria-label="Sociale media">
+      <h2>Volg ons</h2>
       <ul>
         <li><a href="https://www.facebook.com/eldensedraai">Facebook</a></li>
         <li><a href="https://www.instagram.com/eldensedraai/">Instagram</a></li>
@@ -20,33 +43,45 @@
     font-size: 0.9375rem;
   }
   .voet__binnen {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    justify-content: space-between;
-    align-items: center;
-    padding-block: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 2rem;
+    padding-block: 3rem;
+  }
+  .voet__over {
+    grid-column: span 2;
+  }
+  @media (max-width: 600px) {
+    .voet__over {
+      grid-column: auto;
+    }
   }
   p {
-    margin: 0;
+    margin: 0 0 0.5rem;
   }
   strong {
     color: #fff;
+    font-size: 1.0625rem;
   }
-  a {
-    color: var(--geel);
-  }
-  a:hover {
+  h2 {
+    font-size: 1.125rem;
     color: #fff;
+    margin-bottom: 0.75rem;
   }
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    gap: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
   }
-  ul a {
+  a {
     color: var(--nevel);
+  }
+  a:hover {
+    color: var(--geel);
+  }
+  .voet__over a {
+    color: var(--geel);
   }
 </style>

@@ -56,6 +56,8 @@ Heeft het pakket SSH-toegang, dan publiceren we "atomair": elke versie in een ei
 
 ## 4.5 Redirects (via `.htaccess` op VedaWeb)
 
+De regels staan in `public/.htaccess` en gaan bij de livegang mee naar de productieserver. De testomgeving gebruikt ze niet (daar staat de wachtwoordbeveiliging in `.htaccess`). `/fotos/` verwijst nu naar het archief `/edities/`.
+
 | Oud | Nieuw | Type |
 |---|---|---|
 | `/wielerronde/`, `/beachvolleybal/`, `/braderie/`, `/dikke-banden-race/`, `/fotos/`, `/vrijwilligers/`, `/persbericht/` | zelfde URL | – |

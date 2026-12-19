@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntries } from 'astro:content';
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import Oproep from '../components/pagina/Oproep.astro';
+import { huidigeEditie } from '../lib/editie';
+
+const editie = await huidigeEditie();
+const { jaar } = editie.data;
+
+// Sponsoren van de lopende editie, anders alle actieve sponsoren.
+const sponsoren = editie.data.sponsors.length
+  ? await getEntries(editie.data.sponsors)
+  : (await getCollection('sponsors')).filter((s) => s.data.actief);
+const niveauNaam = { hoofdsponsor: 'Hoofdsponsoren', goud: 'Goud', zilver: 'Zilver', vriend: 'Vrienden van de Draai' } as const;
+const perNiveau = (Object.keys(niveauNaam) as (keyof typeof niveauNaam)[])
+  .map((n) => ({ niveau: n, lijst: sponsoren.filter((s) => s.data.niveau === n).sort((a, b) => a.data.naam.localeCompare(b.data.naam, 'nl')) }))
+  .filter((g) => g.lijst.length > 0);
+
+// Volgorde zoals in sponsorpakketten.yaml (de loader sorteert op naam).
+const volgorde = ['hoofdsponsor', 'goud', 'zilver', 'vriend'];
+const rang = (id: string) => (volgorde.includes(id) ? volgorde.indexOf(id) : volgorde.length);
+const pakketten = (await getCollection('sponsorpakketten')).sort((a, b) => rang(a.id) - rang(b.id));
+const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Sponsor worden van de Eldense Draai');
+---
+<Inhoudspagina pagina="sponsoren">
+  <section slot="boven" class="sponsors" aria-labelledby="sponsors-titel">
+    <h2 id="sponsors-titel" class="visueel-verborgen">Onze sponsoren</h2>
+    {perNiveau.length === 0 && <p class="sponsors__leeg">De sponsoren van {jaar} maken we in het voorjaar bekend.</p>}
+    {perNiveau.map((groep) => (
+      <section class="sponsors__groep" aria-labelledby={`niveau-${groep.niveau}`}>
+        <h3 id={`niveau-${groep.niveau}`}>{niveauNaam[groep.niveau]}</h3>
+        <ul class:list={['sponsors__lijst', `sponsors__lijst--${groep.niveau}`]}>
+          {groep.lijst.map((s) => {
+            const logo = <Image src={s.data.logo} alt={s.data.logoAlt ?? `Logo van ${s.data.naam}`} width={groep.niveau === 'hoofdsponsor' ? 320 : 200} />;
+            return (
+              <li>
+                {s.data.website ? <a href={s.data.website}>{logo}</a> : logo}
+                {s.data.omschrijving && <p>{s.data.omschrijving}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </section>
+
+  <Oproep
+    slot="zijkant"
+    titel="Word sponsor"
+    tekst="Vertel ons wie je bent en wat je zoekt. We nemen snel contact met je op."
+    knop="Mail info@eldensedraai.nl"
+    href={mail}
+  />
+
+  <section slot="onder" class="container sectie pakketten" aria-labelledby="pakketten-titel">
+    <h2 id="pakketten-titel" class="sectiekop">Sponsorpakketten</h2>
+    <ul class="pakketten__lijst">
+      {pakketten.map((p) => (
+        <li>
+          <h3>{p.data.naam}</h3>
+          <p class="pakketten__prijs">{p.data.prijs ?? 'Prijs op aanvraag'}</p>
+          {p.data.voordelen.length > 0 ? (
+            <ul>{p.data.voordelen.map((v) => <li>{v}</li>)}</ul>
+          ) : (
+            <p><em>Details volgen.</em></p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Inhoudspagina>
+
+<style>
+  .sponsors {
+    margin-bottom: 2.5rem;
+  }
+  .sponsors__leeg {
+    padding: 1.25rem 1.5rem;
+    background: var(--vlak);
+    border-radius: var(--hoek);
+    font-weight: 600;
+  }
+  .sponsors__groep + .sponsors__groep {
+    margin-top: 2rem;
+  }
+  .sponsors h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .sponsors__lijst {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+  .sponsors__lijst--hoofdsponsor {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .sponsors__lijst > li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1rem;
+    border: 1px solid var(--lijn);
+    border-radius: var(--hoek);
+  }
+  .sponsors__lijst :global(img) {
+    width: 100%;
+    height: auto;
+    max-height: 120px;
+    object-fit: contain;
+  }
+  .sponsors__lijst p {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--grijs);
+  }
+  .pakketten {
+    padding-top: 0;
+  }
+  .pakketten__lijst {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 1rem;
+  }
+  .pakketten__lijst > li {
+    padding: 1.5rem;
+    background: var(--vlak);
+    border-radius: var(--hoek);
+    border-top: 6px solid var(--blauw);
+  }
+  .pakketten__lijst > li:first-child {
+    border-top-color: var(--geel);
+  }
+  .pakketten h3 {
+    font-size: 1.75rem;
+  }
+  .pakketten__prijs {
+    margin: 0.5rem 0 1rem;
+    font-weight: 700;
+    color: var(--blauw);
+  }
+  .pakketten__lijst ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+</style>

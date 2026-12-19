@@ -1,0 +1,165 @@
+---
+/**
+ * Sjabloon voor vaste pagina's: kop met titel, intro en foto, daaronder de
+ * tekst uit src/content/paginas/<pagina>.md met de kernfeiten ernaast.
+ *
+ * Slots:
+ *  - boven: in de tekstkolom vóór de tekst (bijv. het programma)
+ *  - zijkant: extra blok onder de kernfeiten (bijv. een aanmeldknop)
+ *  - (standaard): extra inhoud onder de tekst, in de tekstkolom
+ *  - onder: volle breedte onder de tekst en zijkant
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getEntry, render } from 'astro:content';
+import Basis from '../../layouts/Basis.astro';
+
+interface Props {
+  /** Bestandsnaam in src/content/paginas zonder .md */
+  pagina: string;
+  foto?: ImageMetadata;
+  fotoAlt?: string;
+  /** Feiten die per jaar wisselen (datum, starttijd); komen vóór de vaste feiten. */
+  extraFeiten?: { label: string; waarde: string }[];
+}
+const { pagina, foto, fotoAlt = '', extraFeiten = [] } = Astro.props;
+
+const entry = await getEntry('paginas', pagina);
+if (!entry) throw new Error(`Pagina "${pagina}" ontbreekt in src/content/paginas`);
+const { Content } = await render(entry);
+const { titel, omschrijving, bovenkop, intro, feiten } = entry.data;
+const alleFeiten = [...extraFeiten, ...feiten];
+---
+<Basis titel={titel} omschrijving={omschrijving} deelafbeelding={foto}>
+  <header class="pkop">
+    <div class:list={['container', 'pkop__binnen', { 'pkop__binnen--foto': foto }]}>
+      <div class="pkop__tekst">
+        {bovenkop && <p class="pkop__bovenkop">{bovenkop}</p>}
+        <h1>{titel}</h1>
+        <p class="pkop__intro">{intro}</p>
+      </div>
+      {foto && (
+        <Image
+          class="pkop__foto"
+          src={foto}
+          alt={fotoAlt}
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 900px) 560px, 100vw"
+          quality={74}
+          loading="eager"
+        />
+      )}
+    </div>
+  </header>
+  <div class="finishvlag" aria-hidden="true"></div>
+
+  <div class="container sectie pinhoud">
+    <div class="pinhoud__tekst">
+      <slot name="boven" />
+      <div class="tekst">
+        <Content />
+      </div>
+      <slot />
+    </div>
+    {(alleFeiten.length > 0 || Astro.slots.has('zijkant')) && (
+      <aside class="pinhoud__zijkant" aria-label="In het kort">
+        {alleFeiten.length > 0 && (
+          <dl class="feiten">
+            {alleFeiten.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.waarde}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <slot name="zijkant" />
+      </aside>
+    )}
+  </div>
+
+  <slot name="onder" />
+</Basis>
+
+<style>
+  .pkop {
+    background: var(--nacht);
+    color: #fff;
+  }
+  .pkop__binnen {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  @media (min-width: 900px) {
+    .pkop__binnen--foto {
+      grid-template-columns: 1fr minmax(0, 1fr);
+    }
+  }
+  .pkop__bovenkop {
+    margin: 0 0 0.75rem;
+    color: var(--geel);
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    font-weight: 900;
+  }
+  .pkop__intro {
+    margin: 1.25rem 0 0;
+    font-size: 1.1875rem;
+    max-width: 38rem;
+  }
+  :global(.pkop__foto) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--hoek);
+  }
+
+  .pinhoud {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .pinhoud {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: 4rem;
+    }
+    .pinhoud__zijkant {
+      position: sticky;
+      top: 1.5rem;
+    }
+  }
+  .pinhoud__zijkant {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .feiten {
+    margin: 0;
+    padding: 1.5rem;
+    background: var(--vlak);
+    border-radius: var(--hoek);
+    border-top: 6px solid var(--geel);
+    display: grid;
+    gap: 1rem;
+  }
+  .feiten dt {
+    font-family: var(--kop);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    color: var(--grijs);
+  }
+  .feiten dd {
+    margin: 0;
+    font-weight: 600;
+  }
+</style>

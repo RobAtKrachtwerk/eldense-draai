@@ -1,0 +1,53 @@
+---
+/**
+ * Opvallend blok met een actie (aanmelden, kraam huren, mailen).
+ * Zonder href staat er een melding (bijv. "Aanmelden opent binnenkort").
+ */
+interface Props {
+  titel: string;
+  tekst?: string;
+  knop: string;
+  href?: string;
+  /** Tekst als er (nog) geen link is. */
+  binnenkort?: string;
+}
+const { titel, tekst, knop, href, binnenkort = 'Aanmelden opent binnenkort' } = Astro.props;
+---
+<div class="oproep">
+  <h2>{titel}</h2>
+  {tekst && <p>{tekst}</p>}
+  {href ? <a class="knop knop--geel oproep__knop" href={href}>{knop}</a> : <p class="oproep__binnenkort">{binnenkort}</p>}
+  <slot />
+</div>
+
+<style>
+  .oproep {
+    padding: 1.5rem;
+    background: var(--blauw);
+    color: #fff;
+    border-radius: var(--hoek);
+  }
+  h2 {
+    font-size: 1.75rem;
+  }
+  p {
+    margin: 0.75rem 0 0;
+  }
+  .oproep__knop {
+    margin-top: 1rem;
+  }
+  .oproep__binnenkort {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border: 2px dashed rgb(255 255 255 / 0.7);
+    border-radius: 4px;
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+  }
+  .oproep :global(a:not(.knop)) {
+    color: #fff;
+  }
+</style>

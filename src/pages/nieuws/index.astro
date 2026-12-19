@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import Basis from '../../layouts/Basis.astro';
+import { formatDatum, isoDatum } from '../../lib/editie';
+
+const nieuws = (await getCollection('nieuws')).sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
+---
+<Basis titel="Nieuws" omschrijving="Nieuws en persberichten van de Eldense Draai.">
+  <div class="container sectie nieuws">
+    <h1>Nieuws</h1>
+    {nieuws.length === 0 && <p>Er is nog geen nieuws.</p>}
+    <ol class="nieuws__lijst">
+      {nieuws.map((n) => (
+        <li>
+          <p class="nieuws__meta">{n.data.type === 'persbericht' ? 'Persbericht' : 'Nieuws'} · <time datetime={isoDatum(n.data.datum)}>{formatDatum(n.data.datum)}</time></p>
+          <h2><a href={`/nieuws/${n.id}/`}>{n.data.titel}</a></h2>
+          <p>{n.data.samenvatting}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Basis>
+
+<style>
+  .nieuws {
+    max-width: calc(48rem + 2 * var(--rand));
+  }
+  h1 {
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
+    font-weight: 900;
+    margin-bottom: 2rem;
+  }
+  .nieuws__lijst {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--inkt);
+  }
+  .nieuws__lijst li {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--lijn);
+  }
+  .nieuws__meta {
+    margin: 0 0 0.5rem;
+    font-family: var(--kop);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blauw);
+  }
+  h2 {
+    font-size: 1.75rem;
+  }
+  h2 a {
+    color: var(--inkt);
+  }
+  .nieuws__lijst li > p:last-child {
+    margin: 0.5rem 0 0;
+    color: var(--grijs);
+  }
+</style>

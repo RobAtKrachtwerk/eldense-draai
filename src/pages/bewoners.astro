@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import Oproep from '../components/pagina/Oproep.astro';
+import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
+import kaart from '../assets/kaart-de-brink.png';
+
+const editie = await huidigeEditie();
+const { datum, status, programma } = editie.data;
+// Eerste en laatste start van de wielerronde, als indicatie voor de dag.
+const ronde = programma.filter((p) => p.onderdeel === 'wielerronde').map((p) => p.tijd).sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }));
+const feiten = agendaZinvol(status)
+  ? [
+      { label: 'Wanneer', waarde: formatDatum(datum) },
+      ...(ronde.length ? [{ label: 'Wielerwedstrijden', waarde: `Eerste start ${ronde[0]} uur, laatste start ${ronde.at(-1)} uur` }] : []),
+    ]
+  : [];
+---
+<Inhoudspagina pagina="bewoners" extraFeiten={feiten}>
+  <figure class="bkaart">
+    <Image src={kaart} alt="Kaart van Elden rond het plein De Brink" widths={[600, 900, 1200]} sizes="(min-width: 900px) 700px, 100vw" />
+    <figcaption>Het plein De Brink, het hart van de Eldense Draai. Kaart © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a>. De parcourskaart volgt.</figcaption>
+  </figure>
+
+  <Oproep
+    slot="zijkant"
+    titel="Vraag of zorg?"
+    tekst="Moet je die dag met de auto weg of krijg je zorg aan huis? Laat het ons weten."
+    knop="Mail info@eldensedraai.nl"
+    href={'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Vraag van een bewoner')}
+  />
+</Inhoudspagina>
+
+<style>
+  .bkaart {
+    margin: 2rem 0 0;
+  }
+  .bkaart :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--hoek);
+    border: 2px solid var(--inkt);
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--grijs);
+  }
+</style>

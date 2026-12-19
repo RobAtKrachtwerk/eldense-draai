@@ -1,0 +1,21 @@
+---
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import ProgrammaLijst from '../components/pagina/ProgrammaLijst.astro';
+import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
+import foto from '../assets/fotos/peloton-2025.jpg';
+
+const editie = await huidigeEditie();
+const { jaar, datum, status, programma } = editie.data;
+const items = programma.filter((p) => p.onderdeel === 'wielerronde');
+---
+<Inhoudspagina
+  pagina="wielerronde"
+  foto={foto}
+  fotoAlt="Het peloton van de Ronde van Elden in een straat met publiek langs de dranghekken, 2025"
+  extraFeiten={agendaZinvol(status) ? [{ label: 'Wanneer', waarde: formatDatum(datum) }] : []}
+>
+  <section slot="boven" class="tekst" aria-labelledby="programma-titel">
+    <h2 id="programma-titel">Programma {jaar}</h2>
+    <ProgrammaLijst items={items} />
+  </section>
+</Inhoudspagina>

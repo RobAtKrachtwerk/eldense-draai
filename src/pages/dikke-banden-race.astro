@@ -1,0 +1,25 @@
+---
+import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
+import Oproep from '../components/pagina/Oproep.astro';
+import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
+import foto from '../assets/fotos/dikke-banden-race-start-2025.jpg';
+
+const editie = await huidigeEditie();
+const { datum, status, programma, aanmelden } = editie.data;
+const tijd = programma.find((p) => p.onderdeel === 'dikke-banden-race')?.tijd;
+const actueel = agendaZinvol(status);
+---
+<Inhoudspagina
+  pagina="dikke-banden-race"
+  foto={foto}
+  fotoAlt="Kleine kinderen in gele shirts op loopfietsjes bij de start van de Dikke Banden Race, 2025"
+  extraFeiten={actueel ? [{ label: 'Wanneer', waarde: `${formatDatum(datum)}${tijd ? `, start ${tijd} uur` : ''}` }] : []}
+>
+  <Oproep
+    slot="zijkant"
+    titel="Meld je kind aan"
+    tekst="Meedoen is gratis. Aanmelden kan online of bij het Dorpshuis (Rijksweg-West 50)."
+    knop="Naar het aanmeldformulier"
+    href={actueel ? aanmelden?.['dikke-banden-race'] : undefined}
+  />
+</Inhoudspagina>
