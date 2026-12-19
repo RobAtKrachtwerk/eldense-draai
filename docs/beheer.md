@@ -6,7 +6,7 @@
 
 | Onderdeel | Waar | Toegang |
 |---|---|---|
-| Broncode + alle content | GitHub-repository (openbaar) | Eigenaar |
+| Broncode + alle content | GitHub: [RobAtKrachtwerk/eldense-draai](https://github.com/RobAtKrachtwerk/eldense-draai) (openbaar) | Eigenaar |
 | Hosting website + e-mail | VedaWeb (DirectAdmin) | Eigenaar |
 | Domein eldensedraai.nl | RegistrarHub via VedaWeb, DNS bij VedaWeb (`ns1/ns2.veda.nu`), DNSSEC aan | Eigenaar |
 | Testomgeving | `test.eldensedraai.nl` (subdomein bij VedaWeb, wachtwoord-beveiligd) | Eigenaar |
@@ -28,7 +28,7 @@
 
 ## Eenmalige inrichting (checklist)
 
-- [ ] GitHub-repository aanmaken (openbaar) en deze code pushen
+- [x] GitHub-repository aanmaken (openbaar) en deze code pushen *(19-12-2026)*
 - [ ] Tweestapsverificatie aan op GitHub en (indien mogelijk) VedaWeb
 - [ ] DirectAdmin → *SSL Certificates* → Let's Encrypt **inclusief `test.eldensedraai.nl`**
 - [ ] DirectAdmin → *Password Protected Directories* → map van `test.eldensedraai.nl` beveiligen
@@ -36,13 +36,16 @@
 - [ ] GitHub → Settings → Secrets and variables → Actions:
   - Secrets: `FTP_SERVER` (bijv. `eldensedraai.nl`), `FTP_TEST_USER`, `FTP_TEST_PASSWORD`
   - Variable (alleen als het FTP-account niet direct in de testmap uitkomt): `FTP_TEST_DIR`
-- [ ] GitHub → Settings → Rules → regel voor `main`: alleen via PR, check *Typecontrole, build en links* verplicht
-- [ ] GitHub → Settings → Environments → `productie`: *Required reviewers* = eigenaar (extra slot op productie)
+- [x] GitHub → Settings → Rules → regel "Bescherming main": alleen via PR, check *Typecontrole, build en links* verplicht, niet verwijderen/force-pushen *(19-12-2026)*
+- [x] GitHub → Settings → Environments → `productie`: *Required reviewers* = eigenaar (extra slot op productie). Omgeving `test` aangemaakt *(19-12-2026)*
 - [ ] Bij de livegang: account **`deploy-live`** (map `public_html`), secrets `FTP_LIVE_USER`, `FTP_LIVE_PASSWORD`
 - [ ] DMARC-record toevoegen in DirectAdmin DNS: `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:info@eldensedraai.nl`
 - [ ] Noodprocedure: herstelcodes van GitHub + VedaWeb-inlog veilig bij een bestuurslid
 
 ## Lokaal werken
+
+Commits in deze openbare repository gebruiken het anonieme GitHub-adres van de eigenaar (`git config user.email`, alleen voor deze repo ingesteld), zodat er geen privé- of werkmailadres openbaar wordt.
+
 
 ```bash
 export PATH="/opt/homebrew/opt/node@24/bin:$PATH"   # Node 24
