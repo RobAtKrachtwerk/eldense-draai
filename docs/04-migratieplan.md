@@ -27,7 +27,8 @@
 ├── public_html/           ← nu WordPress, straks de nieuwe site
 ├── wordpress-archief/     ← WordPress na de livegang (niet publiek bereikbaar)
 └── …
-test.eldensedraai.nl       ← testomgeving (wachtwoord), wordt gevuld door GitHub Actions
+/home/…/domains/test.eldensedraai.nl/
+└── public_html/           ← testomgeving (wachtwoord), wordt gevuld door GitHub Actions
 ```
 
 Heeft het pakket SSH-toegang, dan publiceren we "atomair": elke versie in een eigen map en `public_html` wijst naar de actieve versie. Zonder SSH gebruiken we SFTP/FTPS en synchroniseren we alleen de gewijzigde bestanden. Bij een site van deze omvang duurt dat enkele seconden.
@@ -42,7 +43,7 @@ Heeft het pakket SSH-toegang, dan publiceren we "atomair": elke versie in een ei
 5. Search Console-toegang geregeld (verificatie via DNS-TXT).
 
 **Livegang (een doordeweekse ochtend, buiten de evenementperiode, ±30 minuten)**
-1. De WordPress-bestanden uit `public_html` verplaatsen naar `wordpress-archief/`. **Let op:** DirectAdmin zet subdomeinen vaak als submap ín `public_html` (bijv. `public_html/test/`). Die map moet blijven staan.
+1. De WordPress-bestanden uit `public_html` verplaatsen naar `wordpress-archief/`. De testomgeving staat als apart domein in `domains/test.eldensedraai.nl/` en wordt hierdoor niet geraakt.
 2. De GitHub-workflow "publiceer productie" starten. Die zet de nieuwe site in `public_html`.
 3. Rooktest: alle oude URL's, redirects, formulieren, https, een testmail.
 4. Sitemap indienen in Google Search Console.
