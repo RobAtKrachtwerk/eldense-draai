@@ -1,0 +1,80 @@
+---
+/** Sfeerfoto's uit eerdere edities, met een link naar het nieuwste fotoalbum. */
+import { Image } from 'astro:assets';
+import beach2025 from '../../assets/fotos/strip-beachvolleybal-2025.jpg';
+import bloemen2025 from '../../assets/fotos/strip-bloemenkraam-2025.jpg';
+import podium2025 from '../../assets/fotos/strip-podium-2025.jpg';
+import beachteam2023 from '../../assets/fotos/strip-beachteam-2023.jpg';
+import publiek2025 from '../../assets/fotos/strip-publiek-2025.jpg';
+import podium2022 from '../../assets/fotos/strip-podium-2022.webp';
+import ronde2019 from '../../assets/fotos/strip-ronde-2019.jpg';
+
+interface Props {
+  album?: { jaar: number; url: string };
+}
+const { album } = Astro.props;
+
+const fotos = [
+  { src: beach2025, alt: 'Beachvolleybal op het zandveld op het plein, 2025' },
+  { src: bloemen2025, alt: 'Kraam vol bloemen en planten op de braderie, 2025' },
+  { src: ronde2019, alt: 'Renners in de bocht tijdens de Ronde van Elden, 2019' },
+  { src: beachteam2023, alt: 'Een beachvolleybalteam in blauwe shirts op het zand, 2023' },
+  { src: podium2025, alt: 'Winnaars met bloemen op het podium voor een huis aan het parcours, 2025' },
+  { src: publiek2025, alt: 'Zwaaiend publiek langs de dranghekken onder de bomen, 2025' },
+  { src: podium2022, alt: 'Huldiging van de winnaars met bloemen, 2022' },
+];
+---
+<section class="strip" aria-labelledby="strip-titel">
+  <div class="container strip__kop">
+    <h2 id="strip-titel" class="sectiekop">Zo was het</h2>
+    {album && <a href={album.url}>Alle foto's van {album.jaar}</a>}
+  </div>
+  <ul class="strip__rij" tabindex="0" aria-label="Sfeerfoto's, scroll horizontaal voor meer">
+    {fotos.map((f) => (
+      <li>
+        <Image src={f.src} alt={f.alt} widths={[360, 560]} sizes="360px" quality={72} />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .strip {
+    padding-block: 0 clamp(3rem, 7vw, 5rem);
+  }
+  .strip__kop {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .strip__kop a {
+    font-weight: 600;
+  }
+  .strip__kop a::after {
+    content: ' →';
+  }
+  .strip__rij {
+    list-style: none;
+    margin: 0;
+    padding: 0 max(var(--rand), calc((100% - var(--breedte)) / 2 + var(--rand)));
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--rand);
+    scrollbar-width: thin;
+  }
+  .strip__rij li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .strip__rij img {
+    width: clamp(240px, 28vw, 340px);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--hoek);
+  }
+</style>

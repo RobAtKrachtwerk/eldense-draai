@@ -15,19 +15,32 @@ import {
   formatDatum,
   isoDatum,
 } from '../lib/editie';
+import Dagprogramma from '../components/home/Dagprogramma.astro';
+import Fotostrip from '../components/home/Fotostrip.astro';
+import Praktisch from '../components/home/Praktisch.astro';
 import peloton from '../assets/fotos/peloton-2025.jpg';
+import rondeFoto from '../assets/fotos/ronde-van-elden-2025.jpg';
 import dikkeBanden from '../assets/fotos/dikke-banden-race-2025.jpg';
+import beachFoto from '../assets/fotos/beachvolleybal-2022.webp';
+import braderieFoto from '../assets/fotos/braderie-2025.jpg';
+import feestFoto from '../assets/fotos/feest-2022.webp';
 import podium from '../assets/fotos/podium-dames-2025.jpg';
 
 const editie = await huidigeEditie();
 const { jaar, datum, status, melding, locatie } = editie.data;
-const label = statusLabel[status];
 const programma = await programmaOmTeTonen();
 
-const statusregel =
-  status === 'aangekondigd' && editie.data.programma.length === 0
-    ? `${label.tekst} · programma volgt in het voorjaar`
-    : label.tekst;
+// Info-balkje: de melding uit de content; oranje bij afgelasting of wijziging.
+const waarschuwing = status === 'afgelast' || status === 'gewijzigd';
+
+// Aftellen (in dagen, Nederlandse tijd). Wordt in de browser bijgewerkt.
+const vandaag = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date()));
+const dagenTeGaan = Math.round((datum.getTime() - vandaag.getTime()) / 86_400_000);
+const toonAftellen = agendaZinvol(status) && dagenTeGaan >= 0;
+
+// Fotoalbum van de meest recente editie die er een heeft.
+const metAlbum = (await alleEdities()).find((e) => e.data.fotoalbum);
+const album = metAlbum ? { jaar: metAlbum.data.jaar, url: metAlbum.data.fotoalbum! } : undefined;
 
 // Sponsoren: die van de lopende editie, anders alle actieve sponsoren.
 const niveaus = ['hoofdsponsor', 'goud', 'zilver', 'vriend'] as const;
@@ -43,11 +56,11 @@ const eerdereEdities = (await alleEdities()).filter((e) => e.data.jaar < jaar);
 const nieuws = (await getCollection('nieuws')).sort((a, b) => b.data.datum.valueOf() - a.data.datum.valueOf());
 
 const onderdelen = [
-  { titel: 'Ronde van Elden', tekst: 'KNWU-wedstrijd door de straten van Elden. Telt mee voor de Rijncup.' },
-  { titel: 'Dikke Banden Race', tekst: 'Kinderrace op de eigen fiets, met echte start en finish.' },
-  { titel: 'Beachvolleybal', tekst: 'Toernooi op het zandveld, maximaal 12 teams.' },
-  { titel: 'Braderie', tekst: 'Kramen in het hart van Elden.' },
-  { titel: 'Feest op het plein', tekst: 'Muziek, horeca en spel voor de kinderen.' },
+  { titel: 'Ronde van Elden', tekst: 'KNWU-wedstrijd door de straten van Elden. Telt mee voor de Rijncup.', foto: rondeFoto, alt: 'Renners in de bocht tijdens de Ronde van Elden' },
+  { titel: 'Dikke Banden Race', tekst: 'Kinderrace op de eigen fiets, voor kinderen van 2 tot en met 12 jaar.', foto: dikkeBanden, alt: 'Kinderen in gele shirts op hun fietsjes bij de start' },
+  { titel: 'Beachvolleybal', tekst: 'Toernooi op het zandveld, maximaal 12 teams.', foto: beachFoto, alt: 'Een speelster slaat de bal over het net op het zandveld' },
+  { titel: 'Braderie', tekst: 'Kramen langs de Rijksweg-West en de Klapstraat.', foto: braderieFoto, alt: 'Kramen onder witte luifels op de braderie' },
+  { titel: 'Feest op het plein', tekst: 'Muziek, horeca en spel voor de kinderen.', foto: feestFoto, alt: 'Juichende kinderen en ouders bij de start' },
 ];
 
 const sportEvent = {
@@ -75,10 +88,17 @@ const sportEvent = {
       </p>
       <h1 id="held-titel">De Eldense <br />Draai {jaar}</h1>
       <p class="held__intro">Wielerronde, Dikke Banden Race, beachvolleybal, braderie en feest. {locatie.naam}.</p>
-      <p class="held__status"><span aria-hidden="true" style={`background:${label.kleur}`}></span>{statusregel}</p>
+      {toonAftellen && (
+        <p class="aftellen" data-datum={isoDatum(datum)}>
+          {dagenTeGaan === 0
+            ? <span class="aftellen__tekst">Vandaag is het zover!</span>
+            : <>Nog <span class="aftellen__getal">{dagenTeGaan}</span> {dagenTeGaan === 1 ? 'dag' : 'dagen'}</>}
+        </p>
+      )}
       {melding && (
-        <p class="held__melding">
-          {melding.tekst} {melding.link && <a href={melding.link}>Lees meer</a>}
+        <p class:list={['infobalk', { 'infobalk--let-op': waarschuwing }]}>
+          <span class="infobalk__i" aria-hidden="true">i</span>
+          <span>{melding.tekst}{melding.link && <> · <a href={melding.link}>Lees meer</a></>}</span>
         </p>
       )}
       <div class="held__knoppen">
@@ -105,51 +125,27 @@ const sportEvent = {
     <ol class="onderdelen">
       {onderdelen.map((o, i) => (
         <li>
-          <span class="onderdelen__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <h3>{o.titel}</h3>
-          <p>{o.tekst}</p>
+          <Image class="onderdelen__foto" src={o.foto} alt={o.alt} widths={[320, 480]} sizes="(min-width: 1080px) 220px, (min-width: 600px) 45vw, 100vw" quality={70} />
+          <div class="onderdelen__tekst">
+            <span class="onderdelen__nr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{o.titel}</h3>
+            <p>{o.tekst}</p>
+          </div>
         </li>
       ))}
     </ol>
   </section>
 
   {programma && (
-    <section id="programma" class="container sectie programma" aria-labelledby="programma-titel">
-      <div class="programma__lijst">
-        <h2 id="programma-titel" class="sectiekop">Startlijst</h2>
-        <p class="intro">
-          {programma.voorbeeld
-            ? `Het programma van ${jaar} volgt. Zo stond het programma van ${programma.editie.data.jaar} gepland.`
-            : `Het programma van ${jaar}.`}
-        </p>
-        <table>
-          <caption class="visueel-verborgen">Programma {programma.editie.data.jaar}</caption>
-          <thead>
-            <tr><th scope="col">Start</th><th scope="col">Wedstrijd</th><th scope="col">Duur</th></tr>
-          </thead>
-          <tbody>
-            {programma.editie.data.programma.map((p) => (
-              <tr>
-                <td class="programma__tijd">{p.tijd.padStart(5, '0')}</td>
-                <td>{p.titel}</td>
-                <td class="programma__duur">{p.toelichting ?? ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <figure class="programma__foto">
-        <Image
-          src={dikkeBanden}
-          quality={72}
-          alt="Kinderen in gele shirts staan klaar bij de start van de Dikke Banden Race"
-          widths={[480, 720, 960]}
-          sizes="(min-width: 1080px) 480px, 100vw"
-        />
-        <figcaption>Klaar voor de start: de Dikke Banden Race.</figcaption>
-      </figure>
-    </section>
+    <Dagprogramma
+      programma={programma.editie.data.programma}
+      jaar={jaar}
+      programmaJaar={programma.editie.data.jaar}
+      voorbeeld={programma.voorbeeld}
+    />
   )}
+
+  <Fotostrip album={album} />
 
   <section id="meedoen" class="meedoen" aria-labelledby="meedoen-titel">
     <div class="container sectie">
@@ -174,10 +170,14 @@ const sportEvent = {
     </div>
   </section>
 
+  <Praktisch />
+
   <section id="sponsoren" class="container sectie" aria-labelledby="sponsoren-titel">
     <h2 id="sponsoren-titel" class="sectiekop">Met dank aan</h2>
-    <p class="intro">Zonder sponsoren geen Eldense Draai.</p>
-    {perNiveau.length === 0 && <p>De sponsoren van {jaar} maken we in het voorjaar bekend.</p>}
+    <p class="intro">
+      Zonder sponsoren geen Eldense Draai.
+      {perNiveau.length === 0 && <> De sponsoren van {jaar} maken we in het voorjaar bekend.</>}
+    </p>
     {perNiveau.map((groep) => (
       <>
         <h3 class="sponsoren__niveau">{niveauNaam[groep.niveau]}</h3>
@@ -207,10 +207,12 @@ const sportEvent = {
         <ul class="archief__jaren">
           {eerdereEdities.map((e) => (
             <li>
-              {e.data.melding?.link
-                ? <a href={e.data.melding.link}>{e.data.jaar}</a>
-                : <span>{e.data.jaar}</span>}
-              <span class="archief__status">{statusLabel[e.data.status].tekst}</span>
+              {e.data.fotoalbum
+                ? <a href={e.data.fotoalbum}>{e.data.jaar}</a>
+                : e.data.melding?.link
+                  ? <a href={e.data.melding.link}>{e.data.jaar}</a>
+                  : <span>{e.data.jaar}</span>}
+              <span class="archief__status">{e.data.fotoalbum ? "Foto's" : statusLabel[e.data.status].tekst}</span>
             </li>
           ))}
         </ul>
@@ -229,11 +231,26 @@ const sportEvent = {
   </section>
 </Basis>
 
-<style>
-  .sectie {
-    padding-block: clamp(3rem, 7vw, 5rem);
+<script>
+  // Aftellen bijwerken met de datum van vandaag (de pagina zelf is bij het bouwen gemaakt).
+  const el = document.querySelector<HTMLElement>('.aftellen');
+  if (el?.dataset.datum) {
+    const vandaag = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date()));
+    const dagen = Math.round((new Date(el.dataset.datum).getTime() - vandaag.getTime()) / 86_400_000);
+    if (dagen < 0) el.remove();
+    else if (dagen === 0) {
+      el.textContent = 'Vandaag is het zover!';
+      el.classList.add('aftellen--vandaag');
+    }
+    else {
+      const getal = el.querySelector('.aftellen__getal');
+      if (getal) getal.textContent = String(dagen);
+      el.lastChild!.textContent = dagen === 1 ? ' dag' : ' dagen';
+    }
   }
+</script>
 
+<style>
   /* Held */
   .held {
     display: flex;
@@ -269,31 +286,71 @@ const sportEvent = {
     max-width: 34ch;
     color: var(--nevel);
   }
-  .held__status {
+  .aftellen {
+    margin: 0;
+    font-family: var(--kop);
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .aftellen__getal {
+    font-weight: 800;
+    font-size: 3.25rem;
+    line-height: 1;
+    color: var(--inkt);
+    background: var(--geel);
+    padding: 0.125rem 0.625rem 0;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .aftellen--vandaag,
+  .aftellen__tekst {
+    color: var(--geel);
+    font-size: 2rem;
+  }
+  .infobalk {
     margin: 0;
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
     gap: 0.625rem;
-    border: 1px solid #5c7f9c;
+    padding: 0.5rem 1.125rem 0.5rem 0.5rem;
     border-radius: 999px;
-    padding: 0.375rem 0.875rem;
-    font-size: 0.9375rem;
+    background: var(--groen-donker);
+    color: #fff;
     font-weight: 600;
+    max-width: 100%;
   }
-  .held__status span {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+  .infobalk a {
+    color: #fff;
+  }
+  .infobalk__i {
     flex: none;
-  }
-  .held__melding {
-    margin: 0;
-    padding: 1rem 1.25rem;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
     background: #fff;
+    color: var(--groen-donker);
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .infobalk--let-op {
+    background: var(--oranje);
     color: var(--inkt);
-    border-radius: var(--hoek);
-    max-width: 46ch;
+  }
+  .infobalk--let-op a {
+    color: var(--inkt);
+  }
+  .infobalk--let-op .infobalk__i {
+    color: var(--oranje);
   }
   .held__knoppen {
     display: flex;
@@ -321,13 +378,25 @@ const sportEvent = {
   .onderdelen li {
     border: 2px solid var(--inkt);
     border-radius: var(--hoek);
-    padding: 1.25rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .onderdelen :global(.onderdelen__foto) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-bottom: 2px solid var(--inkt);
+  }
+  .onderdelen__tekst {
+    padding: 0 1.25rem 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
   }
   .onderdelen__nr {
     align-self: flex-start;
+    margin-top: -1.25rem;
     font-family: var(--kop);
     font-weight: 800;
     font-size: 2.125rem;
@@ -344,69 +413,6 @@ const sportEvent = {
     margin: 0;
     color: var(--grijs);
     font-size: 1rem;
-  }
-
-  /* Programma */
-  .programma {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2.5rem;
-    padding-top: 1rem;
-  }
-  .programma__lijst {
-    flex: 1 1 520px;
-    min-width: 0;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 1.125rem;
-  }
-  th {
-    background: var(--inkt);
-    color: #fff;
-    font-family: var(--kop);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    text-align: left;
-    padding: 0.625rem 0.875rem;
-  }
-  td {
-    padding: 0.875rem;
-    border-bottom: 1px solid var(--lijn);
-    vertical-align: baseline;
-  }
-  tr:last-child td {
-    border-bottom: 0;
-  }
-  .programma__tijd {
-    font-family: var(--kop);
-    font-weight: 800;
-    font-size: 1.5rem;
-    white-space: nowrap;
-  }
-  .programma__duur {
-    color: var(--grijs);
-  }
-  .programma__foto {
-    flex: 1 1 400px;
-    min-width: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-  }
-  .programma__foto img {
-    flex: 1 1 auto;
-    width: 100%;
-    min-height: 300px;
-    object-fit: cover;
-    border-radius: var(--hoek);
-  }
-  figcaption {
-    font-size: 0.9375rem;
-    color: var(--grijs);
   }
 
   /* Meedoen */

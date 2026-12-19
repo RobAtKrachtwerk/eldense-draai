@@ -1,0 +1,14 @@
+# Praktische informatie op de homepage. Het nummer voor de id bepaalt de volgorde. Laat `tekst` weg als die nog niet bekend is:
+# dan staat er "Informatie volgt".
+- id: 1-waar
+  titel: Waar
+  tekst: Op en rondom het plein De Brink in Elden (Arnhem). De braderie loopt door in de Rijksweg-West en de Klapstraat.
+- id: 2-toegang
+  titel: Toegang
+  tekst: Gratis, voor jong en oud.
+- id: 3-fiets
+  titel: Met de fiets
+- id: 4-ov
+  titel: Met het OV
+- id: 5-auto
+  titel: Met de auto en parkeren

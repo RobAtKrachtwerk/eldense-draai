@@ -14,6 +14,7 @@
   --groen: #3c9725;
   --geel: #fbd64a;
   --oranje: #f15c29;
+  --groen-donker: #2e7a1b; /* groen met witte tekst, 5.4:1 */
 
   /* Afgeleide kleuren (contrast gecontroleerd op WCAG 2.2 AA) */
   --nacht: #0b3a5e; /* donkerblauw vlak, wit erop 11:1 */
@@ -86,6 +87,10 @@ h3 {
   max-width: var(--breedte);
   margin-inline: auto;
   padding-inline: var(--rand);
+}
+
+.sectie {
+  padding-block: clamp(3rem, 7vw, 5rem);
 }
 
 .sectiekop {

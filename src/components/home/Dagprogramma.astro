@@ -1,0 +1,265 @@
+---
+/**
+ * Dagprogramma als timetable: per onderdeel een baan, blokken op tijd.
+ * Op smalle schermen een chronologische lijst met gekleurde labels.
+ * Onderdelen zonder tijden tonen "Tijden volgen".
+ */
+import type { CollectionEntry } from 'astro:content';
+
+type Item = CollectionEntry<'edities'>['data']['programma'][number];
+type Onderdeel = Item['onderdeel'];
+
+interface Props {
+  programma: Item[];
+  jaar: number;
+  /** Jaar van het getoonde programma (kan een eerder jaar zijn, als voorbeeld). */
+  programmaJaar: number;
+  voorbeeld: boolean;
+}
+const { programma, jaar, programmaJaar, voorbeeld } = Astro.props;
+
+const banen: { id: Onderdeel; naam: string }[] = [
+  { id: 'wielerronde', naam: 'Ronde van Elden' },
+  { id: 'dikke-banden-race', naam: 'Dikke Banden Race' },
+  { id: 'beachvolleybal', naam: 'Beachvolleybal' },
+  { id: 'braderie', naam: 'Braderie' },
+  { id: 'feest', naam: 'Feest' },
+  { id: 'overig', naam: 'Overig' },
+];
+
+const minuten = (t: string) => {
+  const [u, m] = t.split(':').map(Number);
+  return u * 60 + m;
+};
+const tijdTekst = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+/** Eindtijd: expliciet, anders "50 minuten" uit de toelichting, anders tot het volgende item, anders 1 uur. */
+const items = [...programma]
+  .sort((a, b) => minuten(a.tijd) - minuten(b.tijd))
+  .map((item, _, alle) => {
+    const start = minuten(item.tijd);
+    let eind: number | undefined = item.eindtijd ? minuten(item.eindtijd) : undefined;
+    const duur = item.toelichting?.match(/(\d+)\s*min/);
+    if (eind === undefined && duur) eind = start + Number(duur[1]);
+    if (eind === undefined) {
+      const volgende = alle.find((x) => x.onderdeel === item.onderdeel && minuten(x.tijd) > start);
+      eind = volgende ? minuten(volgende.tijd) : start + 60;
+    }
+    return { ...item, start, eind };
+  });
+
+const getoondeBanen = banen.filter((b) => b.id !== 'overig' || items.some((i) => i.onderdeel === 'overig'));
+const eerste = items.length ? Math.floor(Math.min(...items.map((i) => i.start)) / 60) * 60 : 9 * 60;
+const laatste = items.length ? Math.ceil(Math.max(...items.map((i) => i.eind)) / 60) * 60 : 17 * 60;
+const SLOT = 15; // minuten per kolom
+const kolommen = Math.max((laatste - eerste) / SLOT, 4);
+const uren = Array.from({ length: (laatste - eerste) / 60 + 1 }, (_, i) => eerste + i * 60);
+const kolom = (min: number) => Math.round((min - eerste) / SLOT) + 2; // kolom 1 = baannaam
+---
+<section id="programma" class="container sectie dagprogramma" aria-labelledby="programma-titel">
+  <h2 id="programma-titel" class="sectiekop">Dagprogramma</h2>
+  <p class="intro">
+    {voorbeeld
+      ? `Het programma van ${jaar} volgt. Hieronder het programma van ${programmaJaar}, zoals het gepland stond.`
+      : `Het programma van ${jaar}.`}
+  </p>
+
+  <!-- Brede schermen: timetable met banen -->
+  <div class="tt" style={`--kolommen:${kolommen}`} aria-hidden="true">
+    {uren.slice(0, -1).map((u) => (
+      <span class="tt__uur" style={`grid-row:1;grid-column:${kolom(u)} / span 4`}>{tijdTekst(u)}</span>
+    ))}
+    {getoondeBanen.map((baan, r) => {
+      const eigen = items.filter((i) => i.onderdeel === baan.id);
+      return (
+        <>
+          <div class:list={['tt__baan', `kleur--${baan.id}`]} style={`grid-row:${r + 2}`}>{baan.naam}</div>
+          <div class="tt__spoor" style={`grid-row:${r + 2}`}></div>
+          {eigen.length === 0 && (
+            <div class="tt__leeg" style={`grid-row:${r + 2}`}>Tijden volgen</div>
+          )}
+          {eigen.map((i) => (
+            <div
+              class:list={['tt__blok', `kleur--${baan.id}`]}
+              style={`grid-row:${r + 2};grid-column:${kolom(i.start)} / ${kolom(i.eind)}`}
+            >
+              <span class="tt__tijd">{tijdTekst(i.start)}</span>
+              <span class="tt__titel">{i.titel}</span>
+            </div>
+          ))}
+        </>
+      );
+    })}
+  </div>
+
+  <!-- Toegankelijke lijst (ook de weergave op smalle schermen) -->
+  <ol class="lijst">
+    {items.map((i) => {
+      const baan = banen.find((b) => b.id === i.onderdeel)!;
+      return (
+        <li>
+          <span class="lijst__tijd">{tijdTekst(i.start)}–{tijdTekst(i.eind)}</span>
+          <span class="lijst__wat">
+            <span class:list={['label', `kleur--${baan.id}`]}>{baan.naam}</span>
+            <strong>{i.titel}</strong>
+            {i.toelichting && <span class="lijst__toelichting">{i.toelichting}</span>}
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+  {getoondeBanen.some((b) => !items.some((i) => i.onderdeel === b.id)) && (
+    <p class="lijst__volgt">
+      Tijden volgen voor: {getoondeBanen.filter((b) => !items.some((i) => i.onderdeel === b.id)).map((b) => b.naam).join(', ')}.
+    </p>
+  )}
+</section>
+
+<style>
+  .dagprogramma {
+    padding-top: 1rem;
+  }
+
+  /* Kleuren per onderdeel (contrast AA) */
+  .kleur--wielerronde { background: var(--blauw); color: #fff; }
+  .kleur--dikke-banden-race { background: var(--geel); color: var(--inkt); }
+  .kleur--beachvolleybal { background: var(--oranje); color: var(--inkt); }
+  .kleur--braderie { background: var(--groen-donker); color: #fff; }
+  .kleur--feest { background: var(--nacht); color: #fff; }
+  .kleur--overig { background: var(--grijs); color: #fff; }
+
+  /* Timetable */
+  .tt {
+    display: grid;
+    grid-template-columns: 11rem repeat(var(--kolommen), minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(64px, auto);
+    row-gap: 8px;
+    position: relative;
+  }
+  .tt__uur {
+    align-self: end;
+    min-height: 0;
+    padding-left: 0.375rem;
+    border-left: 2px solid var(--lijn);
+    font-family: var(--kop);
+    font-weight: 700;
+    color: var(--grijs);
+  }
+  .tt__baan {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    padding: 0 0.875rem;
+    border-radius: var(--hoek) 0 0 var(--hoek);
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .tt__spoor {
+    grid-column: 2 / -1;
+    background: repeating-linear-gradient(
+      to right,
+      var(--vlak) 0,
+      var(--vlak) calc(400% / var(--kolommen) - 1px),
+      var(--lijn) calc(400% / var(--kolommen) - 1px),
+      var(--lijn) calc(400% / var(--kolommen))
+    );
+    border-radius: 0 var(--hoek) var(--hoek) 0;
+  }
+  .tt__leeg {
+    grid-column: 2 / -1;
+    align-self: center;
+    padding-left: 1rem;
+    color: var(--grijs);
+    font-style: italic;
+  }
+  .tt__blok {
+    margin: 6px 2px;
+    padding: 0.375rem 0.625rem;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    line-height: 1.2;
+    font-size: 0.9375rem;
+  }
+  .tt__tijd {
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.125rem;
+  }
+  .tt__titel {
+    font-weight: 500;
+  }
+
+  /* Lijst */
+  .lijst {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lijst li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--lijn);
+  }
+  .lijst__tijd {
+    font-family: var(--kop);
+    font-weight: 800;
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+  .lijst__wat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .label {
+    font-family: var(--kop);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.125rem 0.5rem;
+    border-radius: 3px;
+  }
+  .lijst__toelichting,
+  .lijst__volgt {
+    color: var(--grijs);
+  }
+  .lijst__volgt {
+    margin: 1rem 0 0;
+    font-style: italic;
+  }
+
+  @media (min-width: 761px) {
+    /* Op brede schermen leest een schermlezer de lijst; de timetable is visueel. */
+    .lijst,
+    .lijst__volgt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .lijst {
+      display: block;
+    }
+  }
+  @media (max-width: 760px) {
+    .tt {
+      display: none;
+    }
+    .lijst {
+      display: block;
+    }
+  }
+</style>
