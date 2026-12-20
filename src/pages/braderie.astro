@@ -1,12 +1,13 @@
 ---
 import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
 import Oproep from '../components/pagina/Oproep.astro';
+import Formulier from '../components/formulier/Formulier.astro';
+import Veld from '../components/formulier/Veld.astro';
 import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
 import foto from '../assets/fotos/braderie-2025.jpg';
 
 const editie = await huidigeEditie();
 const { datum, status } = editie.data;
-const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Kraam op de braderie');
 ---
 <Inhoudspagina
   pagina="braderie"
@@ -14,11 +15,14 @@ const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Kraam 
   fotoAlt="Kramen onder witte luifels op de braderie, 2025"
   extraFeiten={agendaZinvol(status) ? [{ label: 'Wanneer', waarde: formatDatum(datum) }] : []}
 >
-  <Oproep
-    slot="zijkant"
-    titel="Kraam huren?"
-    tekst="Mail ons wat je wilt verkopen of laten zien, dan nemen we contact met je op."
-    knop="Mail info@eldensedraai.nl"
-    href={mail}
-  />
+  <Oproep slot="zijkant" titel="Kraam huren?" tekst="Vraag een kraam aan via het formulier, dan nemen we contact met je op." knop="Kraam aanvragen" href="#formulier" />
+
+  <Formulier soort="kraam" titel="Kraam aanvragen" knop="Aanvraag versturen">
+    <Veld naam="naam" label="Naam" verplicht autocomplete="name" max={100} />
+    <Veld naam="organisatie" label="Bedrijf of vereniging" autocomplete="organization" max={150} />
+    <Veld naam="email" label="E-mailadres" soort="email" verplicht autocomplete="email" max={150} />
+    <Veld naam="telefoon" label="Telefoonnummer" soort="tel" autocomplete="tel" max={30} />
+    <Veld naam="aanbod" label="Wat wil je verkopen of laten zien?" soort="lang" verplicht max={2000} />
+    <Veld naam="opmerking" label="Opmerking" soort="lang" hulp="Bijvoorbeeld hoeveel ruimte je nodig hebt of of je stroom nodig hebt." max={2000} />
+  </Formulier>
 </Inhoudspagina>

@@ -1,7 +1,27 @@
 ---
 import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
 import Oproep from '../components/pagina/Oproep.astro';
+import Formulier from '../components/formulier/Formulier.astro';
+import Veld from '../components/formulier/Veld.astro';
 ---
 <Inhoudspagina pagina="contact">
   <Oproep slot="zijkant" titel="Mail ons" knop="info@eldensedraai.nl" href="mailto:info@eldensedraai.nl" />
+
+  <Formulier soort="contact" titel="Stuur ons een bericht" knop="Versturen">
+    <Veld naam="naam" label="Naam" verplicht autocomplete="name" max={100} />
+    <Veld naam="email" label="E-mailadres" soort="email" verplicht autocomplete="email" max={150} />
+    <Veld
+      naam="onderwerp"
+      label="Waar gaat het over?"
+      soort="lijst"
+      verplicht
+      opties={[
+        { waarde: 'vraag', label: 'Vraag over het evenement' },
+        { waarde: 'bewoner', label: 'Ik woon aan het parcours' },
+        { waarde: 'pers', label: 'Pers' },
+        { waarde: 'overig', label: 'Iets anders' },
+      ]}
+    />
+    <Veld naam="bericht" label="Bericht" soort="lang" verplicht max={4000} />
+  </Formulier>
 </Inhoudspagina>

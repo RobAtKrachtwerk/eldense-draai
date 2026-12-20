@@ -1,0 +1,136 @@
+---
+/**
+ * Eén formulierveld met label. Soorten: tekst, email, tel, lang (textarea),
+ * keuze (rondjes), keuzes (vinkjes), lijst (uitklapmenu).
+ */
+interface Props {
+  naam: string;
+  label: string;
+  soort?: 'tekst' | 'email' | 'tel' | 'lang' | 'keuze' | 'keuzes' | 'lijst';
+  verplicht?: boolean;
+  hulp?: string;
+  opties?: { waarde: string; label: string }[];
+  autocomplete?: string;
+  max?: number;
+}
+const { naam, label, soort = 'tekst', verplicht = false, hulp, opties = [], autocomplete, max } = Astro.props;
+const id = `veld-${naam}`;
+const hulpId = hulp ? `${id}-hulp` : undefined;
+const labelTekst = verplicht ? label : `${label} (niet verplicht)`;
+---
+{soort === 'keuze' || soort === 'keuzes' ? (
+  <fieldset class="veld veld--groep" aria-describedby={hulpId}>
+    <legend>{labelTekst}</legend>
+    {hulp && <p id={hulpId} class="veld__hulp">{hulp}</p>}
+    <div class="veld__opties">
+      {opties.map((o, i) => (
+        <label class="veld__optie">
+          <input
+            type={soort === 'keuze' ? 'radio' : 'checkbox'}
+            name={soort === 'keuzes' ? `${naam}[]` : naam}
+            value={o.waarde}
+            required={soort === 'keuze' && verplicht && i === 0 ? true : undefined}
+          />
+          <span>{o.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+) : (
+  <div class="veld">
+    <label for={id}>{labelTekst}</label>
+    {hulp && <p id={hulpId} class="veld__hulp">{hulp}</p>}
+    {soort === 'lang' ? (
+      <textarea id={id} name={naam} rows="5" required={verplicht} maxlength={max} aria-describedby={hulpId}></textarea>
+    ) : soort === 'lijst' ? (
+      <select id={id} name={naam} required={verplicht} aria-describedby={hulpId}>
+        <option value="">Maak een keuze</option>
+        {opties.map((o) => <option value={o.waarde}>{o.label}</option>)}
+      </select>
+    ) : (
+      <input
+        id={id}
+        name={naam}
+        type={soort === 'tekst' ? 'text' : soort}
+        required={verplicht}
+        autocomplete={autocomplete}
+        maxlength={max}
+        aria-describedby={hulpId}
+      />
+    )}
+  </div>
+)}
+
+<style>
+  .veld {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  label,
+  legend {
+    font-weight: 700;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.375rem;
+  }
+  .veld__hulp {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--grijs);
+  }
+  input:not([type='radio'], [type='checkbox']),
+  textarea,
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 0.625rem 0.75rem;
+    font: inherit;
+    color: var(--inkt);
+    background: #fff;
+    border: 2px solid var(--grijs);
+    border-radius: 4px;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 3px solid var(--blauw);
+    outline-offset: 2px;
+    border-color: var(--inkt);
+  }
+  .veld__opties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .veld__optie {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.25rem 1rem 0.25rem 0.75rem;
+    background: #fff;
+    border: 2px solid var(--lijn);
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .veld__optie:has(input:checked) {
+    border-color: var(--inkt);
+    background: var(--geel);
+  }
+  .veld__optie input {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--inkt);
+    margin: 0;
+  }
+</style>

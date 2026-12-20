@@ -60,7 +60,7 @@ Het ontwerpcanvas met alle drie de richtingen staat als privé-artifact in het C
 |---|---|---|
 | `/wielerronde/` | `paginas/wielerronde.md` | datum, starttijden per klasse |
 | `/dikke-banden-race/` | `paginas/dikke-banden-race.md` | datum + starttijd, aanmeldlink (`aanmelden.dikke-banden-race`) |
-| `/beachvolleybal/` | `paginas/beachvolleybal.md` | datum, inschrijflink (`aanmelden.beachvolleybal`) |
+| `/beachvolleybal/` | `paginas/beachvolleybal.md` | datum; eigen inschrijfformulier, aan/uit met `beachvolleybal: open \| vol \| gesloten` |
 | `/braderie/` | `paginas/braderie.md` | datum |
 | `/sponsoren/` | `paginas/sponsoren.md` + `sponsorpakketten.yaml` | sponsoren van de editie (anders alle actieve) |
 | `/bewoners/`, `/vrijwilligers/`, `/contact/`, `/privacy/` | `paginas/<naam>.md` | datum, eerste/laatste start (bewoners) |
@@ -72,4 +72,4 @@ Alle vaste pagina's gebruiken het sjabloon `src/components/pagina/Inhoudspagina.
 
 Menu: Wielerronde · Dikke Banden Race · Beachvolleybal · Braderie · Sponsoren · Archief; onder 1100 px klapt het in achter de menuknop. Vrijwilligers, bewoners, nieuws, contact en privacy staan in de voettekst.
 
-Formulieren (vrijwilligers, contact, kraam, sponsor) zijn nog mail-links; het eigen PHP-formulier volgt in een aparte stap.
+Formulieren (vrijwilligers, contact, kraam, sponsor): zie `docs/07-formulieren.md`.

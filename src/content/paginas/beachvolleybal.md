@@ -18,7 +18,7 @@ Stel een team samen van vier personen: drie spelers in het veld en één wissel.
 
 ### Inschrijven
 
-1. Schrijf je team in via het inschrijfformulier.
+1. Schrijf je team in via het formulier op deze pagina.
 2. Je krijgt daarna een betaalverzoek voor het inschrijfgeld van € 25 per team.
 3. Je inschrijving is definitief zodra het inschrijfgeld is betaald.
 

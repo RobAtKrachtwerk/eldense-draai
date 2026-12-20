@@ -1,12 +1,13 @@
 ---
 import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
 import Oproep from '../components/pagina/Oproep.astro';
+import Formulier from '../components/formulier/Formulier.astro';
+import Veld from '../components/formulier/Veld.astro';
 import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
 import foto from '../assets/fotos/strip-publiek-2025.jpg';
 
 const editie = await huidigeEditie();
 const { datum, status } = editie.data;
-const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Ik help mee als vrijwilliger');
 ---
 <Inhoudspagina
   pagina="vrijwilligers"
@@ -14,11 +15,36 @@ const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Ik hel
   fotoAlt="Zwaaiend publiek langs de dranghekken onder de bomen, 2025"
   extraFeiten={agendaZinvol(status) ? [{ label: 'Wanneer', waarde: formatDatum(datum) }] : []}
 >
-  <Oproep
-    slot="zijkant"
-    titel="Ik help mee!"
-    tekst="Laat weten bij welke taak je wilt helpen en wanneer je kunt."
-    knop="Mail info@eldensedraai.nl"
-    href={mail}
-  />
+  <Oproep slot="zijkant" titel="Ik help mee!" tekst="Meld je aan via het formulier. Het kost je een minuutje." knop="Naar het aanmeldformulier" href="#formulier" />
+
+  <Formulier soort="vrijwilliger" titel="Meld je aan als vrijwilliger" knop="Aanmelden">
+    <Veld naam="naam" label="Naam" verplicht autocomplete="name" max={100} />
+    <Veld naam="email" label="E-mailadres" soort="email" verplicht autocomplete="email" max={150} />
+    <Veld naam="telefoon" label="Telefoonnummer" soort="tel" autocomplete="tel" max={30} />
+    <Veld
+      naam="taken"
+      label="Waar wil je bij helpen?"
+      soort="keuzes"
+      hulp="Kies er zoveel als je wilt."
+      opties={[
+        { waarde: 'verkeersregelaar', label: 'Verkeersregelaar' },
+        { waarde: 'opbouw', label: 'Opbouw en afbouw' },
+        { waarde: 'beachvolleybal', label: 'Beachvolleybal' },
+        { waarde: 'horeca', label: 'Horeca' },
+        { waarde: 'overal', label: 'Maakt niet uit' },
+      ]}
+    />
+    <Veld
+      naam="dagdeel"
+      label="Wanneer kun je?"
+      soort="keuze"
+      verplicht
+      opties={[
+        { waarde: 'ochtend', label: 'Ochtend' },
+        { waarde: 'middag', label: 'Middag' },
+        { waarde: 'hele-dag', label: 'De hele dag' },
+      ]}
+    />
+    <Veld naam="opmerking" label="Opmerking" soort="lang" max={2000} />
+  </Formulier>
 </Inhoudspagina>

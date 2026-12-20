@@ -49,9 +49,13 @@ const edities = defineCollection({
     aanmelden: z
       .object({
         'dikke-banden-race': z.url().optional(),
-        beachvolleybal: z.url().optional(),
       })
       .optional(),
+    /**
+     * Inschrijving beachvolleybal via het eigen formulier op /beachvolleybal/.
+     * Zet op `vol` zodra er 12 teams zijn, of `gesloten` als de inschrijving dicht is.
+     */
+    beachvolleybal: z.enum(['open', 'vol', 'gesloten']).default('open'),
     sponsors: z.array(reference('sponsors')).default([]),
   }),
 });

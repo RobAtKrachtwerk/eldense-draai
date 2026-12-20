@@ -29,4 +29,4 @@ Je hoeft geen ervaring te hebben. We zorgen voor duidelijke uitleg en een fijne 
 
 ## Aanmelden
 
-Stuur ons een berichtje en laat weten bij welke taak je wilt helpen en of je in de ochtend, de middag of de hele dag kunt.
+Vul het formulier hieronder in. Laat weten bij welke taak je wilt helpen en of je in de ochtend, de middag of de hele dag kunt. We nemen daarna contact met je op.

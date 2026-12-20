@@ -16,4 +16,4 @@ De braderie loopt langs de Rijksweg-West en door de Klapstraat, vlak bij het ple
 
 ## Zelf een kraam?
 
-Wil je zelf een kraam op de braderie, als ondernemer, vereniging of particulier? Stuur ons een mail met wat je wilt verkopen of laten zien. We nemen dan contact met je op over de mogelijkheden en de kosten.
+Wil je zelf een kraam op de braderie, als ondernemer, vereniging of particulier? Vul het formulier hieronder in en vertel wat je wilt verkopen of laten zien. We nemen dan contact met je op over de mogelijkheden en de kosten.

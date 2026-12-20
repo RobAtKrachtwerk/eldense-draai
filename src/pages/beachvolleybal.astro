@@ -1,12 +1,16 @@
 ---
 import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
 import Oproep from '../components/pagina/Oproep.astro';
+import Formulier from '../components/formulier/Formulier.astro';
+import Veld from '../components/formulier/Veld.astro';
 import { huidigeEditie, formatDatum, agendaZinvol } from '../lib/editie';
 import foto from '../assets/fotos/beachteam-2023.jpg';
 
 const editie = await huidigeEditie();
-const { datum, status, aanmelden } = editie.data;
+const { datum, status, beachvolleybal } = editie.data;
 const actueel = agendaZinvol(status);
+const open = actueel && beachvolleybal === 'open';
+const melding = !actueel || beachvolleybal === 'gesloten' ? 'Inschrijving gesloten' : beachvolleybal === 'vol' ? 'Vol is vol: alle 12 plekken zijn bezet' : undefined;
 ---
 <Inhoudspagina
   pagina="beachvolleybal"
@@ -19,6 +23,18 @@ const actueel = agendaZinvol(status);
     titel="Schrijf je team in"
     tekst="Maximaal 12 teams. Vol is vol!"
     knop="Naar het inschrijfformulier"
-    href={actueel ? aanmelden?.beachvolleybal : undefined}
+    href={open ? '#formulier' : undefined}
+    binnenkort={melding}
   />
+
+  {open && (
+    <Formulier soort="beachvolleybal" titel="Schrijf je team in" intro="Na je inschrijving ontvang je een betaalverzoek voor het inschrijfgeld van € 25 per team. Je inschrijving is definitief zodra dat is betaald." knop="Team inschrijven">
+      <Veld naam="teamnaam" label="Teamnaam" verplicht max={80} />
+      <Veld naam="naam" label="Naam contactpersoon" verplicht autocomplete="name" max={100} />
+      <Veld naam="email" label="E-mailadres" soort="email" verplicht autocomplete="email" max={150} />
+      <Veld naam="telefoon" label="Telefoonnummer" soort="tel" verplicht autocomplete="tel" hulp="Hier sturen we het betaalverzoek naartoe." max={30} />
+      <Veld naam="spelers" label="Namen van de spelers" soort="lang" hulp="Drie spelers en een wissel. Mag je ook later doorgeven." max={1000} />
+      <Veld naam="opmerking" label="Opmerking" soort="lang" max={2000} />
+    </Formulier>
+  )}
 </Inhoudspagina>

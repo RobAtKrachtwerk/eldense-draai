@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import { getCollection, getEntries } from 'astro:content';
 import Inhoudspagina from '../components/pagina/Inhoudspagina.astro';
 import Oproep from '../components/pagina/Oproep.astro';
+import Formulier from '../components/formulier/Formulier.astro';
+import Veld from '../components/formulier/Veld.astro';
 import { huidigeEditie } from '../lib/editie';
 
 const editie = await huidigeEditie();
@@ -21,7 +23,6 @@ const perNiveau = (Object.keys(niveauNaam) as (keyof typeof niveauNaam)[])
 const volgorde = ['hoofdsponsor', 'goud', 'zilver', 'vriend'];
 const rang = (id: string) => (volgorde.includes(id) ? volgorde.indexOf(id) : volgorde.length);
 const pakketten = (await getCollection('sponsorpakketten')).sort((a, b) => rang(a.id) - rang(b.id));
-const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Sponsor worden van de Eldense Draai');
 ---
 <Inhoudspagina pagina="sponsoren">
   <section slot="boven" class="sponsors" aria-labelledby="sponsors-titel">
@@ -49,8 +50,8 @@ const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Sponso
     slot="zijkant"
     titel="Word sponsor"
     tekst="Vertel ons wie je bent en wat je zoekt. We nemen snel contact met je op."
-    knop="Mail info@eldensedraai.nl"
-    href={mail}
+    knop="Naar het formulier"
+    href="#formulier"
   />
 
   <section slot="onder" class="container sectie pakketten" aria-labelledby="pakketten-titel">
@@ -68,6 +69,15 @@ const mail = 'mailto:info@eldensedraai.nl?subject=' + encodeURIComponent('Sponso
         </li>
       ))}
     </ul>
+
+    <Formulier soort="sponsor" titel="Ik wil sponsor worden" knop="Versturen">
+      <Veld naam="naam" label="Naam" verplicht autocomplete="name" max={100} />
+      <Veld naam="bedrijf" label="Bedrijf" verplicht autocomplete="organization" max={150} />
+      <Veld naam="email" label="E-mailadres" soort="email" verplicht autocomplete="email" max={150} />
+      <Veld naam="telefoon" label="Telefoonnummer" soort="tel" autocomplete="tel" max={30} />
+      <Veld naam="pakket" label="Interesse in" soort="lijst" opties={[...pakketten.map((p) => ({ waarde: p.data.naam, label: p.data.naam })), { waarde: 'Weet ik nog niet', label: 'Weet ik nog niet' }]} />
+      <Veld naam="bericht" label="Bericht" soort="lang" max={4000} />
+    </Formulier>
   </section>
 </Inhoudspagina>
 
