@@ -14,7 +14,7 @@ feiten:
 
 ## De Rijncup
 
-In 2026 werd de Ronde van Elden onderdeel van de Rijncup: een regionaal combiklassement met wedstrijden in onder meer Veenendaal, Wageningen, Ede, Elden en Driel. De renners verzamelen punten over deze rondes en strijden per klasse om het eindklassement, met een leiderstrui en mooie prijzen. Meer informatie staat op [rijncupklassement.nl](https://www.rijncupklassement.nl/).
+De Ronde van Elden telt mee voor de Rijncup: een regionaal combiklassement met wedstrijden in onder meer Veenendaal, Wageningen, Ede, Elden en Driel. De renners verzamelen punten over deze rondes en strijden per klasse om het eindklassement, met een leiderstrui en mooie prijzen. Meer informatie staat op [rijncupklassement.nl](https://www.rijncupklassement.nl/).
 
 ## Wielrennen in Elden
 
