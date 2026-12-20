@@ -11,9 +11,14 @@ import beachFoto from '../../assets/fotos/beachteam-2023.jpg';
 interface Props {
   datum: Date;
   programma: { tijd: string; onderdeel?: string }[];
-  aanmelden?: { 'dikke-banden-race'?: string; beachvolleybal?: string };
+  aanmelden?: { 'dikke-banden-race'?: string };
+  beachvolleybal: 'open' | 'vol' | 'gesloten';
 }
-const { datum, programma, aanmelden } = Astro.props;
+const { datum, programma, aanmelden, beachvolleybal } = Astro.props;
+const links: Record<string, string | undefined> = {
+  'dikke-banden-race': aanmelden?.['dikke-banden-race'],
+  beachvolleybal: beachvolleybal === 'open' ? '/beachvolleybal/#formulier' : undefined,
+};
 
 const dag = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(datum);
 const dbrTijd = programma.find((p) => p.onderdeel === 'dikke-banden-race')?.tijd;
@@ -55,7 +60,7 @@ const kaarten = [
 
     <div class="doemee__raster">
       {kaarten.map((k) => {
-        const link = aanmelden?.[k.id];
+        const link = links[k.id];
         return (
           <article class:list={['doemee__kaart', `doemee__kaart--${k.kleur}`]} aria-labelledby={`doemee-${k.id}`}>
             <Image class="doemee__foto" src={k.foto} alt={k.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 560px, 92vw" quality={72} />
@@ -69,7 +74,7 @@ const kaarten = [
               {link ? (
                 <a class="knop doemee__knop" href={link}>{k.knop}</a>
               ) : (
-                <p class="doemee__binnenkort">Aanmelden opent binnenkort</p>
+                <p class="doemee__binnenkort">{k.id === 'beachvolleybal' && beachvolleybal === 'vol' ? 'Vol is vol' : 'Aanmelden opent binnenkort'}</p>
               )}
             </div>
           </article>

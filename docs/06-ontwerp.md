@@ -60,7 +60,7 @@ Het ontwerpcanvas met alle drie de richtingen staat als privé-artifact in het C
 |---|---|---|
 | `/wielerronde/` | `paginas/wielerronde.md` | datum, starttijden per klasse |
 | `/dikke-banden-race/` | `paginas/dikke-banden-race.md` | datum + starttijd, aanmeldlink (`aanmelden.dikke-banden-race`) |
-| `/beachvolleybal/` | `paginas/beachvolleybal.md` | datum, inschrijflink (`aanmelden.beachvolleybal`) |
+| `/beachvolleybal/` | `paginas/beachvolleybal.md` | datum; eigen inschrijfformulier, aan/uit met `beachvolleybal: open \| vol \| gesloten` |
 | `/braderie/` | `paginas/braderie.md` | datum |
 | `/sponsoren/` | `paginas/sponsoren.md` + `sponsorpakketten.yaml` | sponsoren van de editie (anders alle actieve) |
 | `/bewoners/`, `/vrijwilligers/`, `/contact/`, `/privacy/` | `paginas/<naam>.md` | datum, eerste/laatste start (bewoners) |

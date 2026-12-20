@@ -73,6 +73,18 @@ const FORMULIEREN = [
             'opmerking' => ['Opmerking', false, 2000, 'lang'],
         ],
     ],
+    'beachvolleybal' => [
+        'titel' => 'Inschrijving beachvolleybal',
+        'pagina' => '/beachvolleybal/',
+        'velden' => [
+            'teamnaam' => ['Teamnaam', true, 80, 'tekst'],
+            'naam' => ['Contactpersoon', true, 100, 'tekst'],
+            'email' => ['E-mail', true, 150, 'email'],
+            'telefoon' => ['Telefoon (voor het betaalverzoek)', true, 30, 'tekst'],
+            'spelers' => ['Spelers', false, 1000, 'lang'],
+            'opmerking' => ['Opmerking', false, 2000, 'lang'],
+        ],
+    ],
     'sponsor' => [
         'titel' => 'Interesse sponsoring',
         'pagina' => '/sponsoren/',
@@ -209,6 +221,10 @@ foreach ($formulier['velden'] as $naam => $veld) {
 // --- Mail versturen -----------------------------------------------------------
 
 $naamAfzender = schoon((string) ($_POST['naam'] ?? ''), false);
+$teamnaam = schoon((string) ($_POST['teamnaam'] ?? ''), false);
+if ($soort === 'beachvolleybal' && $teamnaam !== '') {
+    $naamAfzender = $teamnaam . ' (' . $naamAfzender . ')';
+}
 $onderwerp = ($isTest ? '[TEST] ' : '') . $formulier['titel'] . ' – ' . $naamAfzender;
 $tekst = implode("\n", $regels)
     . "\n\n--\nVerstuurd via het formulier op https://{$host}{$pagina} op " . date('d-m-Y H:i')
