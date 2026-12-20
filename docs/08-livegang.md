@@ -53,8 +53,8 @@ Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waa
 | # | Wie | Taak | Klaar? |
 |---|---|---|---|
 | 1 | R | **FTP-account voor de productie** aanmaken in DirectAdmin (*FTP Management*), beperkt tot `domains/eldensedraai.nl/public_html`. In GitHub (*Settings → Environments → productie*) de geheimen `FTP_LIVE_USER` en `FTP_LIVE_PASSWORD` toevoegen. `FTP_SERVER` bestaat al. *Gedaan 20-12-2026.* | ☑ |
-| 2 | R | **DMARC-record** toevoegen in DirectAdmin (DNS), zie §8.4. | ☐ |
-| 3 | R | **Google Search Console**: domein-eigendom bevestigen via een DNS-TXT-record, zie §8.5. | ☐ |
+| 2 | R | **DMARC-record** toevoegen in DirectAdmin (DNS), zie §8.4. *Gedaan 20-12-2026, gecontroleerd (ook DNSSEC in orde).* | ☑ |
+| 3 | R | **Google Search Console**: domein-eigendom bevestigen via een DNS-TXT-record, zie §8.5. *TXT-record staat er sinds 20-12-2026; nog op Verifiëren klikken.* | ☐ |
 | 4 | R+C | Laatste inhoud aanleveren en invoeren: sponsoren 2027, pakketten, DBR-link, parcourskaart, bereikbaarheid. Ontbreekt iets, dan staat er netjes "volgt"; dat blokkeert de livegang niet. | ☐ |
 | 5 | C | Eindcontrole §8.1 opnieuw draaien op de testsite; alle formulieren op de testsite één keer versturen. | ☐ |
 
