@@ -52,9 +52,9 @@ Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waa
 
 | # | Wie | Taak | Klaar? |
 |---|---|---|---|
-| 1 | R | **FTP-account voor de productie** aanmaken in DirectAdmin (*FTP Management*), beperkt tot `domains/eldensedraai.nl/public_html`. In GitHub (*Settings → Environments → productie*) de geheimen `FTP_LIVE_USER` en `FTP_LIVE_PASSWORD` toevoegen. `FTP_SERVER` bestaat al. Ontbreken nu nog. | ☐ |
-| 2 | R | **DMARC-record** toevoegen in DirectAdmin (DNS): `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:info@eldensedraai.nl`. Zie §4.6. | ☐ |
-| 3 | R | **Google Search Console**: domein-eigendom bevestigen via een DNS-TXT-record. | ☐ |
+| 1 | R | **FTP-account voor de productie** aanmaken in DirectAdmin (*FTP Management*), beperkt tot `domains/eldensedraai.nl/public_html`. In GitHub (*Settings → Environments → productie*) de geheimen `FTP_LIVE_USER` en `FTP_LIVE_PASSWORD` toevoegen. `FTP_SERVER` bestaat al. *Gedaan 20-12-2026.* | ☑ |
+| 2 | R | **DMARC-record** toevoegen in DirectAdmin (DNS), zie §8.4. | ☐ |
+| 3 | R | **Google Search Console**: domein-eigendom bevestigen via een DNS-TXT-record, zie §8.5. | ☐ |
 | 4 | R+C | Laatste inhoud aanleveren en invoeren: sponsoren 2027, pakketten, DBR-link, parcourskaart, bereikbaarheid. Ontbreekt iets, dan staat er netjes "volgt"; dat blokkeert de livegang niet. | ☐ |
 | 5 | C | Eindcontrole §8.1 opnieuw draaien op de testsite; alle formulieren op de testsite één keer versturen. | ☐ |
 
@@ -62,9 +62,9 @@ Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waa
 
 | # | Wie | Taak | Klaar? |
 |---|---|---|---|
-| 6 | R | **Volledige back-up van WordPress** in DirectAdmin: *Create/Restore Backups* → alles aanvinken (bestanden, database, e-mail-instellingen) → maken. Daarnaast via *phpMyAdmin* de WordPress-database exporteren (`.sql`). | ☐ |
-| 7 | R | Beide back-ups **downloaden** en op twee plekken buiten de server bewaren (eigen computer + versleutelde cloud-map). Let op: er kunnen persoonsgegevens in staan (oude formulierinzendingen, gebruikers). Niet in de repository zetten. | ☐ |
-| 8 | R | Controleren dat de back-up te openen is (zip uitpakken, `.sql` is niet leeg). | ☐ |
+| 6 | R | **Volledige back-up van WordPress** in DirectAdmin: *Create/Restore Backups* → alles aanvinken (bestanden, database, e-mail-instellingen) → maken. Daarnaast via *phpMyAdmin* de WordPress-database exporteren (`.sql`). | ☑ |
+| 7 | R | Beide back-ups **downloaden** en op twee plekken buiten de server bewaren (eigen computer + versleutelde cloud-map). Let op: er kunnen persoonsgegevens in staan (oude formulierinzendingen, gebruikers). Niet in de repository zetten. | ☑ |
+| 8 | R | Controleren dat de back-up te openen is (zip uitpakken, `.sql` is niet leeg). *Back-up gemaakt en gecontroleerd op 20-12-2026; vlak voor de livegang (stap 10) nog een verse database-export.* | ☑ |
 | 9 | C | De productie-build lokaal nog eens testen met de productie-`.htaccess` in Apache (zoals in §8.2). | ☐ |
 
 ### De dag zelf
@@ -114,3 +114,34 @@ Kies de kleinste stap die het probleem oplost:
 | D+30 | R | Oude FTP-accounts en WordPress-gerelateerde wachtwoorden die niet meer nodig zijn, verwijderen. | ☐ |
 | 1 mei 2027 | R+C | **Bevriezing**: tot na het evenement alleen inhoud, geen technische wijzigingen (§4.7). | ☐ |
 | Na een jaar | R | De back-up van WordPress verwijderen, als niemand er meer om heeft gevraagd (persoonsgegevens niet langer bewaren dan nodig). | ☐ |
+
+---
+
+## 8.4 Zo voeg je het DMARC-record toe
+
+DMARC vertelt andere mailservers wat ze moeten doen met mail die zich voordoet als @eldensedraai.nl maar niet van jullie server komt. Met `p=none` verandert er nog niets aan de bezorging: je krijgt alleen rapporten. Het is dus veilig.
+
+1. Log in op DirectAdmin en kies **DNS Management** (bij *Account Manager*) voor eldensedraai.nl.
+2. Controleer eerst of er al een regel met naam `_dmarc` staat. Zo ja: niets toevoegen, laat het weten.
+3. Klik op **Add Record** en vul in:
+   - **Type**: `TXT`
+   - **Name**: `_dmarc` (zonder het domein erachter; DirectAdmin vult dat zelf aan)
+   - **Value**: `v=DMARC1; p=none; rua=mailto:info@eldensedraai.nl` (zonder aanhalingstekens; zet DirectAdmin ze er zelf omheen, dan is dat goed)
+   - **TTL**: standaard laten staan
+4. Opslaan. Na een uur kan een agent controleren of het record zichtbaar is.
+
+Vanaf dan komen er af en toe (meestal dagelijks) rapporten binnen op info@ van bijvoorbeeld Google en Microsoft, als zip-bijlage. Die hoef je niet te lezen; na een paar weken kijken we samen of er iets vreemds in staat en zetten we `p=none` eventueel strenger.
+
+## 8.5 Zo bevestig je het domein in Google Search Console
+
+1. Ga naar [search.google.com/search-console](https://search.google.com/search-console) en log in met het Google-account van de stichting (niet een privé-account, zodat het bij de stichting blijft).
+2. Kies **Property toevoegen** → links **Domein** → vul `eldensedraai.nl` in (zonder www of https) → **Doorgaan**.
+3. Google toont een TXT-record dat begint met `google-site-verification=…`. Kopieer die hele tekst. Laat dit venster open.
+4. In DirectAdmin, **DNS Management** → **Add Record**:
+   - **Type**: `TXT`
+   - **Name**: leeg laten, of `@`, of `eldensedraai.nl.` (wat DirectAdmin voor het hoofddomein gebruikt; de bestaande SPF-regel `v=spf1 …` laat zien welke naam het hoofddomein heeft: gebruik dezelfde)
+   - **Value**: de gekopieerde tekst `google-site-verification=…`
+5. Opslaan, en in Search Console op **Verifiëren** klikken. Lukt het niet meteen, dan na een uur nog eens proberen (DNS heeft soms tijd nodig).
+6. Het TXT-record laten staan: zonder dat record vervalt de verificatie.
+
+Dit kan nu al: de oude WordPress-site wordt dan ook al gemeten, zodat we na de livegang kunnen vergelijken. De sitemap dien je pas in na de livegang (stap 15).
