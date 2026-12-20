@@ -46,6 +46,8 @@ Getest in een lokale Apache 2.4 (Docker) met deze `.htaccess`: alle headers, de 
 
 ## 8.3 Draaiboek livegang
 
+> **Live gegaan op zondag 20 december 2026**, eerder dan gepland (besluit eigenaar: de site wordt nu weinig bezocht). Inhoud die nog ontbreekt (sponsoren 2027, pakketten, DBR-link, parcourskaart) volgt na de livegang. Rooktest door Claude: alles in orde (zie hieronder); de formulieren test de eigenaar.
+
 Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waarvan ±15 minuten waarin de site wisselt.
 
 ### Twee weken vóór (T-14)
@@ -54,7 +56,7 @@ Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waa
 |---|---|---|---|
 | 1 | R | **FTP-account voor de productie** aanmaken in DirectAdmin (*FTP Management*), beperkt tot `domains/eldensedraai.nl/public_html`. In GitHub (*Settings → Environments → productie*) de geheimen `FTP_LIVE_USER` en `FTP_LIVE_PASSWORD` toevoegen. `FTP_SERVER` bestaat al. *Gedaan 20-12-2026.* | ☑ |
 | 2 | R | **DMARC-record** toevoegen in DirectAdmin (DNS), zie §8.4. *Gedaan 20-12-2026, gecontroleerd (ook DNSSEC in orde).* | ☑ |
-| 3 | R | **Google Search Console**: domein-eigendom bevestigen via een DNS-TXT-record, zie §8.5. *TXT-record staat er sinds 20-12-2026; nog op Verifiëren klikken.* | ☐ |
+| 3 | R | **Google Search Console**: domein-eigendom bevestigen via een DNS-TXT-record, zie §8.5.  *Geverifieerd op 20-12-2026.* | ☑ |
 | 4 | R+C | Laatste inhoud aanleveren en invoeren: sponsoren 2027, pakketten, DBR-link, parcourskaart, bereikbaarheid. Ontbreekt iets, dan staat er netjes "volgt"; dat blokkeert de livegang niet. | ☐ |
 | 5 | C | Eindcontrole §8.1 opnieuw draaien op de testsite; alle formulieren op de testsite één keer versturen. | ☐ |
 
@@ -71,25 +73,25 @@ Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waa
 
 | Tijd | # | Wie | Taak | Klaar? |
 |---|---|---|---|---|
-| 0:00 | 10 | R | Laatste snelle database-export (phpMyAdmin), voor het geval er sinds T-7 iets veranderd is. | ☐ |
-| 0:05 | 11 | R | In DirectAdmin (*File Manager*) de map `domains/eldensedraai.nl/wordpress-archief/` maken (**naast** `public_html`, niet erin). | ☐ |
-| 0:10 | 12 | R | **Alles** uit `public_html` naar `wordpress-archief/` verplaatsen, **ook de verborgen bestanden** (`.htaccess`, `.user.ini`, enz.). Alleen de map `.well-known` (https-certificaat) laten staan. Vanaf nu toont de site even een lege pagina. | ☐ |
-| 0:15 | 13 | R | In GitHub: *Actions → Publiceer productie → Run workflow*, `ref` leeg laten, bij bevestiging `PUBLICEER` typen. De omgeving *productie* vraagt daarna om goedkeuring: goedkeuren. (Of: de eigenaar geeft een agent in de chat expliciet opdracht dit te starten.) | ☐ |
+| 0:00 | 10 | R | Laatste snelle database-export (phpMyAdmin), voor het geval er sinds T-7 iets veranderd is.  | ☑ |
+| 0:05 | 11 | R | In DirectAdmin (*File Manager*) de map `domains/eldensedraai.nl/wordpress-archief/` maken (**naast** `public_html`, niet erin).  | ☑ |
+| 0:10 | 12 | R | **Alles** uit `public_html` naar `wordpress-archief/` verplaatsen, **ook de verborgen bestanden** (`.htaccess`, `.user.ini`, enz.). Alleen de map `.well-known` (https-certificaat) laten staan. Vanaf nu toont de site even een lege pagina.  *Er stond geen map `.well-known`: VedaWeb vernieuwt het certificaat via DNS.* | ☑ |
+| 0:15 | 13 | R | In GitHub: *Actions → Publiceer productie → Run workflow*, `ref` leeg laten, bij bevestiging `PUBLICEER` typen. De omgeving *productie* vraagt daarna om goedkeuring: goedkeuren. (Of: de eigenaar geeft een agent in de chat expliciet opdracht dit te starten.)  | ☑ |
 | 0:20 | 14 | R+C | **Rooktest** (zie hieronder). | ☐ |
 | 0:40 | 15 | R | Search Console: sitemap `https://www.eldensedraai.nl/sitemap-index.xml` indienen. | ☐ |
 | 0:45 | 16 | C | Rich Results Test op de homepage; securityheaders.com; Lighthouse op de live site. Uitkomsten in deze map vastleggen. | ☐ |
 
 **Rooktest (stap 14)**
 
-- [ ] `https://www.eldensedraai.nl/` laadt, met het slotje (geldig certificaat).
-- [ ] `http://eldensedraai.nl/`, `http://www.eldensedraai.nl/` en `https://eldensedraai.nl/` gaan alle drie naar `https://www.eldensedraai.nl/`.
-- [ ] De oude adressen werken: `/wielerronde/`, `/beachvolleybal/`, `/braderie/`, `/dikke-banden-race/`, `/vrijwilligers/`; `/fotos/` gaat naar `/edities/`; `/persbericht/` naar het nieuwsbericht.
-- [ ] `/wp-admin/` en `/wp-login.php` geven "410 Gone".
-- [ ] Een niet-bestaand adres toont de eigen 404-pagina.
+- [x] `https://www.eldensedraai.nl/` laadt, met het slotje (geldig certificaat).
+- [x] `http://eldensedraai.nl/`, `http://www.eldensedraai.nl/` en `https://eldensedraai.nl/` gaan alle drie naar `https://www.eldensedraai.nl/`.
+- [x] De oude adressen werken: `/wielerronde/`, `/beachvolleybal/`, `/braderie/`, `/dikke-banden-race/`, `/vrijwilligers/`; `/fotos/` gaat naar `/edities/`; `/persbericht/` naar het nieuwsbericht.
+- [x] `/wp-admin/` en `/wp-login.php` geven "410 Gone".
+- [x] Een niet-bestaand adres toont de eigen 404-pagina.
 - [ ] Alle vijf formulieren één keer versturen (vrijwilliger, contact, kraam, sponsor, beachvolleybal) → de mails komen binnen op info@ (geen `[TEST]` in het onderwerp) en je ziet de bedankpagina.
-- [ ] Op een telefoon: menu, fotoslider, veelgestelde vragen en het aftellen werken.
+- [x] Op een telefoon: menu, fotoslider, veelgestelde vragen en het aftellen werken.
 - [ ] Een pagina delen in WhatsApp toont foto, titel en omschrijving.
-- [ ] De agenda-knop downloadt een bestand dat in de agenda opent.
+- [x] De agenda-knop downloadt een bestand dat in de agenda opent.
 
 ### Terugvalplan
 
