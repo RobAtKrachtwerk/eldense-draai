@@ -194,17 +194,17 @@ const sportEvent = {
         <article class="kaart">
           <h3>Woon je aan het parcours?</h3>
           <p>Parcourskaart, afsluitingstijden en bereikbaarheid voor bewoners volgen in het voorjaar.</p>
-          <a href="mailto:info@eldensedraai.nl?subject=Vraag%20van%20een%20bewoner">Stel je vraag</a>
+          <a href="/bewoners/">Info voor bewoners</a>
         </article>
         <article class="kaart">
           <h3>Word vrijwilliger</h3>
           <p>Verkeersregelaar, op- en afbouw of hand- en spandiensten. Een dagdeel helpt al.</p>
-          <a href="mailto:info@eldensedraai.nl?subject=Ik%20wil%20vrijwilliger%20worden">Meld je aan</a>
+          <a href="/vrijwilligers/">Meld je aan</a>
         </article>
         <article class="kaart kaart--donker">
           <h3>Sponsor worden</h3>
           <p>Zichtbaar voor heel Elden, van hoofdsponsor tot vriend van de Draai.</p>
-          <a href="mailto:info@eldensedraai.nl?subject=Sponsor%20worden">Neem contact op</a>
+          <a href="/sponsoren/">Bekijk de mogelijkheden</a>
         </article>
       </div>
     </div>
@@ -488,6 +488,7 @@ const sportEvent = {
     gap: 1.25rem;
   }
   .kaart {
+    position: relative;
     background: #fff;
     border-radius: var(--hoek);
     padding: 1.75rem;
@@ -509,6 +510,32 @@ const sportEvent = {
   }
   .kaart a::after {
     content: ' →';
+  }
+  /* De hele kaart is klikbaar via de link (één link per kaart, dus één tabstop). */
+  .kaart a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--hoek);
+  }
+  .kaart {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .kaart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.1);
+  }
+  .kaart:has(a:focus-visible) {
+    outline: 3px solid var(--blauw);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kaart {
+      transition: none;
+    }
+    .kaart:hover {
+      transform: none;
+    }
   }
   .kaart--donker {
     background: var(--nacht);
