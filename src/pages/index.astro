@@ -3,7 +3,7 @@
  * Homepage (ontwerprichting "Koersdag"). Wordt volledig aangestuurd door de
  * content: de lopende editie (datum, status, melding, programma) en de sponsoren.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { getCollection, getEntries } from 'astro:content';
 import Basis from '../layouts/Basis.astro';
 import {
@@ -64,19 +64,54 @@ const onderdelen = [
   { href: undefined, titel: 'Feest op het plein', tekst: 'Muziek, horeca en spel voor de kinderen.', foto: feestFoto, alt: 'Juichende kinderen en ouders bij de start' },
 ];
 
+// Evenementgegevens voor Google (https://developers.google.com/search/docs/appearance/structured-data/event).
+const eersteStart = [...editie.data.programma].map((p) => p.tijd).sort((a, b) => a.localeCompare(b, 'nl', { numeric: true }))[0];
+const tijdzone = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Amsterdam', timeZoneName: 'longOffset' })
+  .formatToParts(datum)
+  .find((d) => d.type === 'timeZoneName')
+  ?.value.replace('GMT', '') || '+02:00';
+const googleFotos = await Promise.all(
+  [
+    [1600, 900],
+    [1600, 1200],
+    [1200, 1200],
+  ].map(([width, height]) => getImage({ src: peloton, width, height, fit: 'cover', format: 'jpg', quality: 78 })),
+);
 const sportEvent = {
   '@context': 'https://schema.org',
   '@type': 'SportsEvent',
   name: `De Eldense Draai ${jaar}`,
-  startDate: isoDatum(datum),
+  startDate: eersteStart ? `${isoDatum(datum)}T${eersteStart.padStart(5, '0')}:00${tijdzone}` : isoDatum(datum),
+  endDate: isoDatum(datum),
   eventStatus:
     status === 'afgelast' || status === 'niet-gehouden'
       ? 'https://schema.org/EventCancelled'
       : 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-  location: { '@type': 'Place', name: locatie.naam, address: { '@type': 'PostalAddress', addressLocality: 'Arnhem', addressCountry: 'NL' } },
-  organizer: { '@type': 'Organization', name: 'Stichting De Eldense Draai', url: Astro.site?.href },
+  location: {
+    '@type': 'Place',
+    name: locatie.naam,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'De Brink',
+      addressLocality: 'Arnhem (Elden)',
+      addressRegion: 'Gelderland',
+      addressCountry: 'NL',
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: 51.95815, longitude: 5.88335 },
+  },
+  image: googleFotos.map((f) => new URL(f.src, Astro.site).href),
   description: 'Sportief dorpsfeest in Elden op Vaderdag: wielerronde, Dikke Banden Race, beachvolleybal, braderie en feest.',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'EUR',
+    availability: 'https://schema.org/InStock',
+    url: Astro.site?.href,
+  },
+  organizer: { '@type': 'Organization', name: 'Stichting De Eldense Draai', url: Astro.site?.href },
+  sport: 'Wielrennen',
 };
 ---
 <Basis titel="Home">
@@ -110,9 +145,9 @@ const sportEvent = {
     <Image
       class="held__foto"
       src={peloton}
-      quality={72}
+      quality={65}
       alt="Het peloton van de Ronde van Elden sprint door de straten van Elden"
-      widths={[640, 960, 1280, 1600]}
+      widths={[480, 720, 960, 1280, 1600]}
       sizes="(min-width: 1080px) 50vw, 100vw"
       loading="eager"
       fetchpriority="high"

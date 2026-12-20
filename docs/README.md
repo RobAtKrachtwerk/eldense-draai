@@ -11,4 +11,5 @@
 | – | [Beheerhandleiding](beheer.md) | Waar staat wat, publiceren, terugdraaien, inrichtingschecklist |
 | 6 | [Ontwerp](06-ontwerp.md) | Gekozen richting "Koersdag": kleuren, lettertypen, opbouw homepage, uitbreiden |
 | 7 | [Formulieren](07-formulieren.md) | Eigen PHP-formulieren: werking, beveiliging, spam, velden toevoegen |
+| 8 | [Livegang](08-livegang.md) | Eindcontrole (toegankelijkheid, snelheid, delen, Google), beveiligingsheaders, **draaiboek livegang** met back-up en terugvalplan |
 | 5 | [Advies en plan van aanpak](05-advies-en-plan-van-aanpak.md) | Conclusie, risico's, kosten, ideeën, fasering, **beslissingen voor jou** |

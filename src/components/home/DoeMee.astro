@@ -63,7 +63,7 @@ const kaarten = [
         const link = links[k.id];
         return (
           <article class:list={['doemee__kaart', `doemee__kaart--${k.kleur}`]} aria-labelledby={`doemee-${k.id}`}>
-            <Image class="doemee__foto" src={k.foto} alt={k.alt} widths={[480, 720, 960]} sizes="(min-width: 900px) 560px, 92vw" quality={72} />
+            <Image class="doemee__foto" src={k.foto} alt={k.alt} widths={[400, 560, 800, 1120]} sizes="(min-width: 900px) 560px, 92vw" quality={65} />
             <div class="doemee__inhoud">
               <p class="doemee__label">{k.label}</p>
               <h3 id={`doemee-${k.id}`}>{k.titel}</h3>

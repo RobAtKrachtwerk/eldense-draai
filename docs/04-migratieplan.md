@@ -35,6 +35,8 @@ Heeft het pakket SSH-toegang, dan publiceren we "atomair": elke versie in een ei
 
 ## 4.4 Draaiboek livegang
 
+> **Uitgewerkt in [08-livegang.md](08-livegang.md)** (met afvinklijsten, rooktest en een terugvalplan in drie stappen). Hieronder de oorspronkelijke samenvatting.
+
 **Voorbereiding (1–2 weken vóór)**
 1. Volledige back-up van WordPress (bestanden + database-export via DirectAdmin), lokaal én buiten de server bewaren.
 2. Content-export via de REST API (al getest, werkt) naar bestanden in de repository. Foto's optimaliseren.
