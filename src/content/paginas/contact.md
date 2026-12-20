@@ -19,6 +19,6 @@ feiten:
 - **Een kraam op de braderie**: zie de pagina over de [braderie](/braderie/).
 - **Pers**: mail ons, dan nemen we snel contact op.
 
-Voor al het andere: mail naar [info@eldensedraai.nl](mailto:info@eldensedraai.nl).
+Voor al het andere: gebruik het formulier hieronder of mail naar [info@eldensedraai.nl](mailto:info@eldensedraai.nl).
 
 Volg ons ook op [Facebook](https://www.facebook.com/eldensedraai) en [Instagram](https://www.instagram.com/eldensedraai/) voor het laatste nieuws.

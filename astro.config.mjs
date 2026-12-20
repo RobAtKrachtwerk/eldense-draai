@@ -11,5 +11,5 @@ export default defineConfig({
   // Bestaande WordPress-URL's eindigen op een slash (/wielerronde/). Zo houden we ze gelijk.
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (pagina) => !pagina.includes('/bedankt/') })],
 });

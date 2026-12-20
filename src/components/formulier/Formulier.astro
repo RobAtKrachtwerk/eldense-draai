@@ -1,0 +1,120 @@
+---
+/**
+ * Formulier dat naar /formulier/verstuur.php gaat (zie docs/07-formulieren.md).
+ * Velden gaan in de slot (gebruik Veld.astro). De namen en keuzes moeten
+ * overeenkomen met FORMULIEREN in public/formulier/verstuur.php.
+ */
+interface Props {
+  /** vrijwilliger | contact | kraam | sponsor */
+  soort: 'vrijwilliger' | 'contact' | 'kraam' | 'sponsor';
+  titel: string;
+  intro?: string;
+  knop: string;
+}
+const { soort, titel, intro, knop } = Astro.props;
+---
+<section id="formulier" class="formulier" aria-labelledby="formulier-titel">
+  <h2 id="formulier-titel">{titel}</h2>
+  {intro && <p class="formulier__intro">{intro}</p>}
+
+  <div class="formulier__fout" role="alert" hidden>
+    <p data-fout="ontbreekt">Niet alle verplichte velden zijn ingevuld. Probeer het nog eens.</p>
+    <p data-fout="email">Dat e-mailadres lijkt niet te kloppen. Probeer het nog eens.</p>
+    <p data-fout="te-lang">Een van de velden is te lang. Maak het iets korter en probeer het opnieuw.</p>
+    <p data-fout="te-vaak">Je hebt net al een paar berichten gestuurd. Probeer het over een kwartier opnieuw.</p>
+    <p data-fout="mislukt">Het versturen is helaas mislukt. Probeer het later opnieuw of mail naar <a href="mailto:info@eldensedraai.nl">info@eldensedraai.nl</a>.</p>
+  </div>
+
+  <form method="post" action="/formulier/verstuur.php">
+    <input type="hidden" name="formulier" value={soort} />
+    <input type="hidden" name="t" value="" />
+    <div class="formulier__val" aria-hidden="true">
+      <label>Laat dit veld leeg <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <slot />
+
+    <p class="formulier__privacy">
+      We gebruiken je gegevens alleen om je bericht af te handelen. Ze worden naar ons gemaild en niet op de website opgeslagen. Lees de <a href="/privacy/">privacyverklaring</a>.
+    </p>
+    <button type="submit" class="knop knop--geel formulier__knop">{knop}</button>
+  </form>
+</section>
+
+<script>
+  for (const vak of document.querySelectorAll<HTMLElement>('.formulier')) {
+
+    const fout = new URLSearchParams(location.search).get('fout');
+    const melding = vak.querySelector<HTMLElement>('.formulier__fout');
+    if (fout && melding) {
+      const regel = melding.querySelector<HTMLElement>(`[data-fout="${CSS.escape(fout)}"]`) ?? melding.querySelector<HTMLElement>('[data-fout="mislukt"]');
+      melding.querySelectorAll<HTMLElement>('[data-fout]').forEach((p) => (p.hidden = p !== regel));
+      melding.hidden = false;
+    }
+
+    // Voorkom dubbel versturen.
+    const form = vak.querySelector('form');
+    form?.addEventListener('submit', () => {
+      // Hoe lang de pagina open was (spamcontrole in verstuur.php).
+      const t = form.querySelector<HTMLInputElement>('input[name="t"]');
+      if (t) t.value = String(Math.round(performance.now()));
+      const knop = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (knop) {
+        knop.disabled = true;
+        knop.textContent = 'Bezig met versturen…';
+      }
+    });
+  }
+</script>
+
+<style>
+  .formulier {
+    margin-top: 3rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--vlak);
+    border-radius: var(--hoek);
+    border-top: 8px solid var(--geel);
+    scroll-margin-top: 1rem;
+  }
+  h2 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+  }
+  .formulier__intro {
+    margin: 0.75rem 0 0;
+  }
+  form {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .formulier__val {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .formulier__fout {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border-left: 6px solid var(--oranje);
+    font-weight: 600;
+  }
+  .formulier__fout p {
+    margin: 0;
+  }
+  .formulier__privacy {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--grijs);
+  }
+  .formulier__knop {
+    justify-self: start;
+    cursor: pointer;
+  }
+  .formulier__knop:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+</style>
