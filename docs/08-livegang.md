@@ -88,7 +88,7 @@ Gepland: **half maart 2027**, op een doordeweekse ochtend. Reken op een uur, waa
 - [x] De oude adressen werken: `/wielerronde/`, `/beachvolleybal/`, `/braderie/`, `/dikke-banden-race/`, `/vrijwilligers/`; `/fotos/` gaat naar `/edities/`; `/persbericht/` naar het nieuwsbericht.
 - [x] `/wp-admin/` en `/wp-login.php` geven "410 Gone".
 - [x] Een niet-bestaand adres toont de eigen 404-pagina.
-- [ ] Alle vijf formulieren één keer versturen (vrijwilliger, contact, kraam, sponsor, beachvolleybal) → de mails komen binnen op info@ (geen `[TEST]` in het onderwerp) en je ziet de bedankpagina.
+- [ ] Alle vier formulieren één keer versturen (vrijwilliger, contact, sponsor, beachvolleybal; het kraamformulier is vervallen) → de mails komen binnen op info@ (geen `[TEST]` in het onderwerp) en je ziet de bedankpagina.
 - [x] Op een telefoon: menu, fotoslider, veelgestelde vragen en het aftellen werken.
 - [ ] Een pagina delen in WhatsApp toont foto, titel en omschrijving.
 - [x] De agenda-knop downloadt een bestand dat in de agenda opent.

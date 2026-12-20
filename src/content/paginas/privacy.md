@@ -14,7 +14,7 @@ Stichting De Eldense Draai is verantwoordelijk voor deze website en voor de pers
 
 ## Als je ons mailt of je aanmeldt
 
-Vul je een formulier op deze website in (vrijwilliger, contact, kraam of sponsor), dan wordt je bericht als e-mail naar ons gestuurd. De website zelf slaat je gegevens niet op. Om misbruik tegen te gaan, onthoudt de server een kwartier lang hoe vaak er vanaf een (versleuteld) IP-adres een formulier is verstuurd.
+Vul je een formulier op deze website in (vrijwilliger, contact, sponsor of beachvolleybal), dan wordt je bericht als e-mail naar ons gestuurd. De website zelf slaat je gegevens niet op. Om misbruik tegen te gaan, onthoudt de server een kwartier lang hoe vaak er vanaf een (versleuteld) IP-adres een formulier is verstuurd.
 
 Mail je ons, of meld je je aan als vrijwilliger, deelnemer, standhouder of sponsor? Dan gebruiken we je gegevens (zoals naam, e-mailadres en telefoonnummer) alleen om je aanmelding of vraag af te handelen en om je over het evenement te informeren. We bewaren ze niet langer dan nodig en delen ze niet met anderen, tenzij dat nodig is voor de organisatie van het evenement.
 

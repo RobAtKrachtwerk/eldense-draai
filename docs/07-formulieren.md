@@ -1,6 +1,6 @@
 # 7. Formulieren
 
-Besluit 5.7 punt 6: eigen formulieren voor contact, vrijwilligers, kraam en sponsoring. Het **beachvolleybal** gebruikt ook het eigen formulier (de stichting regelt de inschrijving zelf, december 2026); de **Dikke Banden Race** loopt via Ready2Race (link in `aanmelden.dikke-banden-race` van de editie).
+Besluit 5.7 punt 6: eigen formulieren voor contact, vrijwilligers en sponsoring. Een **kraam** op de braderie vraag je aan bij Blonk Markten, die de kramen voor de stichting regelt (link op `/braderie/`; het eigen kraamformulier is in december 2026 vervallen). Het **beachvolleybal** gebruikt ook het eigen formulier (de stichting regelt de inschrijving zelf, december 2026); de **Dikke Banden Race** loopt via Ready2Race (link in `aanmelden.dikke-banden-race` van de editie).
 
 Beachvolleybal: het script kan niet tellen hoeveel teams er zijn (er wordt niets opgeslagen). Zet bij 12 teams in de editie `beachvolleybal: vol` (of `gesloten`); dan verdwijnt het formulier en staat er "Vol is vol".
 
@@ -8,7 +8,7 @@ Beachvolleybal: het script kan niet tellen hoeveel teams er zijn (er wordt niets
 
 | Onderdeel | Bestand |
 |---|---|
-| Formulieren op de site | `src/components/formulier/Formulier.astro` + `Veld.astro`, gebruikt op `/vrijwilligers/`, `/contact/`, `/braderie/`, `/sponsoren/` en `/beachvolleybal/` |
+| Formulieren op de site | `src/components/formulier/Formulier.astro` + `Veld.astro`, gebruikt op `/vrijwilligers/`, `/contact/`, `/sponsoren/` en `/beachvolleybal/` |
 | Verwerking | `public/formulier/verstuur.php` (PHP 8.3 op VedaWeb), wordt `/formulier/verstuur.php` |
 | Na verzenden | `/bedankt/?voor=<soort>` (niet in de sitemap, `noindex`) of terug naar het formulier met `?fout=<code>#formulier` |
 

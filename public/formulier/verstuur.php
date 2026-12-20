@@ -2,7 +2,7 @@
 /**
  * Formulierverwerking voor eldensedraai.nl (VedaWeb, PHP 8.3).
  *
- * Eén script voor alle formulieren (vrijwilliger, contact, kraam, sponsor).
+ * Eén script voor alle formulieren (vrijwilliger, contact, sponsor, beachvolleybal).
  * Het mailt de inzending naar de stichting en slaat NIETS op (geen database,
  * geen bestanden met persoonsgegevens). Alleen een anonieme teller per IP-hash
  * in de tijdelijke map, om misbruik te beperken.
@@ -59,18 +59,6 @@ const FORMULIEREN = [
                 'overig' => 'Iets anders',
             ]],
             'bericht' => ['Bericht', true, 4000, 'lang'],
-        ],
-    ],
-    'kraam' => [
-        'titel' => 'Aanvraag kraam braderie',
-        'pagina' => '/braderie/',
-        'velden' => [
-            'naam' => ['Naam', true, 100, 'tekst'],
-            'organisatie' => ['Bedrijf of vereniging', false, 150, 'tekst'],
-            'email' => ['E-mail', true, 150, 'email'],
-            'telefoon' => ['Telefoon', false, 30, 'tekst'],
-            'aanbod' => ['Wat wil je verkopen of laten zien?', true, 2000, 'lang'],
-            'opmerking' => ['Opmerking', false, 2000, 'lang'],
         ],
     ],
     'beachvolleybal' => [

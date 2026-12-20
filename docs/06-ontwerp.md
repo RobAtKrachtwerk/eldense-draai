@@ -72,4 +72,4 @@ Alle vaste pagina's gebruiken het sjabloon `src/components/pagina/Inhoudspagina.
 
 Menu: Wielerronde · Dikke Banden Race · Beachvolleybal · Braderie · Sponsoren · Archief; onder 1100 px klapt het in achter de menuknop. Vrijwilligers, bewoners, nieuws, contact en privacy staan in de voettekst.
 
-Formulieren (vrijwilligers, contact, kraam, sponsor): zie `docs/07-formulieren.md`.
+Formulieren (vrijwilligers, contact, sponsor, beachvolleybal): zie `docs/07-formulieren.md`.
