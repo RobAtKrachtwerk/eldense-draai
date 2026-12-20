@@ -9,6 +9,9 @@ import Voet from '../components/Voet.astro';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import standaardDeelfoto from '../assets/fotos/peloton-2025.jpg';
+// Lettertypen die direct nodig zijn (koppen en lopende tekst): vooraf laden.
+import kopLetter from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url';
+import tekstLetter from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
 
 interface Props {
   titel: string;
@@ -29,6 +32,8 @@ const volledigeTitel = titel === 'Home' ? 'De Eldense Draai' : `${titel} | De El
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{volledigeTitel}</title>
+    <link rel="preload" href={kopLetter} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={tekstLetter} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={omschrijving} />
     {isTest && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#0b3a5e" />

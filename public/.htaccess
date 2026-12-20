@@ -27,3 +27,37 @@ Options -Indexes
   RewriteRule ^(wp-admin|wp-includes)(/.*)?$ - [G,L]
   RewriteRule ^(wp-login|xmlrpc)\.php$ - [G,L]
 </IfModule>
+
+# Beveiligingsregels voor browsers (zie docs/08-livegang.md). De Content Security Policy zelf
+# staat als <meta> in elke pagina (Astro maakt die); hier staat wat alleen als header kan.
+<IfModule mod_headers.c>
+  # Altijd via https (browsers onthouden dit een jaar). Geen 'preload': dat is moeilijk terug te draaien.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Bestanden niet anders interpreteren dan hun type zegt.
+  Header always set X-Content-Type-Options "nosniff"
+  # De site niet in een frame op een andere site laten tonen (tegen clickjacking).
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  # Bij een link naar buiten alleen het domein meesturen, niet de hele URL.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # De site gebruikt geen camera, microfoon, locatie e.d.: zet ze uit.
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Niet laten zien welke serversoftware en PHP-versie er draait.
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+
+  # Bestanden in /_astro/ hebben een vingerafdruk in de naam en veranderen nooit: lang bewaren.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # HTML altijd even navragen, zodat wijzigingen direct zichtbaar zijn.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType text/calendar .ics
+  AddCharset utf-8 .html .css .js .xml .txt .ics .webmanifest
+</IfModule>

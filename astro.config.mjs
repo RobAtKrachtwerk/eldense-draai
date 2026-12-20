@@ -10,6 +10,25 @@ export default defineConfig({
   site,
   // Bestaande WordPress-URL's eindigen op een slash (/wielerronde/). Zo houden we ze gelijk.
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  // CSS direct in de pagina: scheelt een blokkerend verzoek (de CSS is klein).
+  build: { format: 'directory', inlineStylesheets: 'always' },
+  // Content Security Policy: Astro zet per pagina een <meta> met vingerafdrukken (hashes) van alle
+  // eigen scripts en stijlen. Alles van buiten wordt geweigerd. Zie docs/08-livegang.md.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "form-action 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        'upgrade-insecure-requests',
+      ],
+      // style="..." in de tijdtabel (rij- en kolomposities) moet mogen.
+      styleDirective: { resources: [{ resource: "'unsafe-inline'", kind: 'attribute' }] },
+    },
+  },
   integrations: [sitemap({ filter: (pagina) => !pagina.includes('/bedankt/') })],
 });
