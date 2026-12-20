@@ -1,9 +1,13 @@
 # Publiceert naar www.eldensedraai.nl (VedaWeb, via FTPS).
-# ALLEEN handmatig, en pas NA de livegang (tot dan draait daar WordPress).
-# Een agent start deze workflow nooit zonder expliciete opdracht van de eigenaar.
+# Automatisch bij elke push naar main (besluit eigenaar 20-12-2026, na de livegang).
+# Handmatig starten kan ook, bijvoorbeeld om terug te gaan naar een eerdere versie:
+# vul dan bij `ref` die commit in en typ PUBLICEER. Een agent start de handmatige
+# variant alleen op expliciete opdracht van de eigenaar.
 name: Publiceer productie
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       ref:
@@ -11,7 +15,7 @@ on:
         required: false
       bevestiging:
         description: Typ PUBLICEER om te bevestigen
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -23,7 +27,7 @@ concurrency:
 jobs:
   publiceer:
     name: Bouwen en uploaden naar productie
-    if: inputs.bevestiging == 'PUBLICEER'
+    if: github.event_name == 'push' || inputs.bevestiging == 'PUBLICEER'
     runs-on: ubuntu-latest
     environment:
       name: productie

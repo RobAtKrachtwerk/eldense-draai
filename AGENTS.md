@@ -8,7 +8,7 @@ Dit bestand is de **enige bron van waarheid** voor hoe agents aan deze repositor
 Website van **Stichting De Eldense Draai**: het jaarlijkse sportieve dorpsfeest in Elden (Arnhem)
 op Vaderdag, met wielerronde (Ronde van Elden), Dikke Banden Race, beachvolleybal, braderie en feest.
 
-- Live: https://www.eldensedraai.nl (nu nog WordPress, migratie gepland half maart 2027)
+- Live: https://www.eldensedraai.nl (nieuwe site live sinds 20-12-2026)
 - Test: https://test.eldensedraai.nl (wachtwoord-beveiligd, `noindex`)
 - Eigenaar en enige beheerder: de voorzitter/beheerder van de stichting (de gebruiker)
 - Taal van de site, de content, de commits en de communicatie met de eigenaar: **Nederlands**
@@ -69,12 +69,12 @@ De lopende editie is de editie met het hoogste jaartal.
 
 **Altijd eerst akkoord van de eigenaar** (label `akkoord-eigenaar`): nieuwe pagina's of secties, ontwerp/lay-out/componenten/CSS, formulieren en PHP, navigatie/URL's/redirects/`.htaccess`, workflows, configuratie, dependencies (behalve patch-updates), alles rond persoonsgegevens, **en alles waarover je twijfelt.**
 
-Na elke zelf gemergde wijziging: meld de eigenaar kort wat er live staat, met de PR-link.
+Na elke zelf gemergde wijziging: controleer of de publicatie naar productie is geslaagd en meld de eigenaar kort wat er live staat, met de PR-link.
 
 ## Grenzen
 
 - **Geheimen**: nooit wachtwoorden, FTP-gegevens of API-sleutels in de code, in commits of in chat. Die staan alleen als GitHub Secrets (`FTP_*`) en worden door de eigenaar beheerd.
-- **Productie**: de workflow `publiceer-productie` niet starten zonder expliciete opdracht van de eigenaar. Tot de livegang draait op de productieserver nog WordPress.
+- **Productie**: elke merge naar `main` gaat **automatisch live** op www.eldensedraai.nl (en naar de testsite). Een zelf gemergde PR staat dus direct live. Start de workflow `publiceer-productie` niet handmatig zonder expliciete opdracht van de eigenaar.
 - **DNS, hosting-panel (DirectAdmin), registrar**: geen toegang voor agents. Bereid voor, de eigenaar voert uit.
 - **Persoonsgegevens**: geen namen/contactgegevens van vrijwilligers of deelnemers in de repository (de repository is openbaar).
 - **Afbeeldingen**: elke `<img>`/`<Image>` heeft een zinvolle `alt` (of `alt=""` als puur decoratief).
