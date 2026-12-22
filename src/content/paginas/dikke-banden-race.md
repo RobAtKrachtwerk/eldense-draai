@@ -16,6 +16,10 @@ feiten:
 
 De Dikke Banden Race is een fietswedstrijd voor jongens en meisjes van 2 tot en met 12 jaar die geen wielerlicentie of basislidmaatschap van de KNWU hebben. Je hoeft er geen dure spullen voor te kopen.
 
+### Aanmelden
+
+Je meldt je kind aan op de [aanmeldpagina van Ready2Race](https://www.ready2race.nl/evenementen/rabo-dikke-banden-race-arnhem-elden2027/). Dat kan met of zonder account.
+
 ### Welke fiets?
 
 - Meedoen kan op een gewone (stads)fiets, mountainbike, crossfiets of loopfiets.

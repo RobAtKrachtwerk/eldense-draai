@@ -7,9 +7,9 @@ melding:
   tekst: Programma volgt
 locatie:
   naam: Op en rondom het plein De Brink, Elden
-# Aanmeldlink Dikke Banden Race invullen zodra die er is (Ready2Race):
-# aanmelden:
-#   dikke-banden-race: https://...
+# Aanmeldlink Dikke Banden Race (Ready2Race):
+aanmelden:
+  dikke-banden-race: https://www.ready2race.nl/evenementen/rabo-dikke-banden-race-arnhem-elden2027/
 # Beachvolleybal: eigen inschrijfformulier. Zet op `vol` bij 12 teams, of `gesloten`.
 beachvolleybal: open
 programma:
